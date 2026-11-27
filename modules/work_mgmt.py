@@ -2073,9 +2073,10 @@ def _generate_instances(start_date, end_date, executor_id=None):
                     # Use fixed time from recurring_tasks
                     lst, let = fixed_cache[tid]
                     # Check if locked slot is available on this date
+                    # fix(evelyn 2026-11-27): exact-match conflict check allowed fixed slot to overlap existing instances; use range overlap like split branch
                     conflict = conn.execute(
-                        "SELECT 1 FROM calendar_instances WHERE executor_id=? AND date=? AND status != 'leave' AND start_time=? AND end_time=?",
-                        (eid, d, lst, let)).fetchone()
+                        "SELECT 1 FROM calendar_instances WHERE executor_id=? AND date=? AND status != 'leave' AND start_time < ? AND end_time > ?",
+                        (eid, d, let, lst)).fetchone()
                     if not conflict:
                         is_ot = 1 if _g_dt_now.strptime(let, '%H:%M') > _g_dt_now.strptime('18:30', '%H:%M') else 0
                         conn.execute(
