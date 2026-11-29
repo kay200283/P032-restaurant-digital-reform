@@ -237,5 +237,6 @@
 function toggleSidebar(){var s=document.querySelector('.sidebar'),o=document.getElementById('sidebarOverlay'),b=document.getElementById('mobileMenuToggle');if(!o){o=document.createElement('div');o.id='sidebarOverlay';o.className='sidebar-overlay';o.onclick=toggleSidebar;document.body.appendChild(o)}s.classList.toggle('show');o.classList.toggle('show');if(b&&window.innerWidth<=768){b.style.display=s.classList.contains('show')?'none':'block'}}
 document.querySelectorAll('.sidebar .nav-item').forEach(function(l){l.addEventListener('click',function(){var s=document.querySelector('.sidebar'),o=document.getElementById('sidebarOverlay'),b=document.getElementById('mobileMenuToggle');if(s)s.classList.remove('show');if(o)o.classList.remove('show');if(b&&window.innerWidth<=768)b.style.display='block'})});
 </script>
+<script src="/static/js/ime_guard.js?v=20261129"></script>
 </body>
 </html>

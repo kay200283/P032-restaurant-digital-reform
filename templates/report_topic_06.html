@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>门店盘点操作 SOP · 手机端培训手册</title>
+<style>
+:root{
+  --brand:#2D4A3E; --brand2:#4E6B5C; --brand-soft:#E7EEEA; --bg:#F4F6F4;
+  --ink:#22302A; --ink2:#5A655E; --lin:#DCE3DE; --card:#FFFFFF;
+  --ok:#2E7D5B; --ok-soft:#E3F1EA; --warn:#B7791F; --warn-soft:#FBF3E2;
+  --bad:#B3402F; --bad-soft:#F9E9E6; --purple:#6B4FA0; --purple-soft:#EFEAF7;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
+  line-height:1.65;overflow-wrap:break-word}
+main{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+header.cover{background:var(--brand);color:#fff;padding:44px 20px 36px}
+.cover-in{max-width:1080px;margin:0 auto}
+.cover .kicker{font-size:.85em;letter-spacing:.18em;color:#BFD3C8;margin:0 0 10px}
+.cover h1{font-size:clamp(1.5em,4vw,2.1em);line-height:1.35;margin:0 0 14px}
+.cover p.sub{color:#D7E2DB;font-size:.95em;margin:0;max-width:46em}
+.meta-strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.meta-strip span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+  border-radius:6px;padding:6px 12px;font-size:.82em}
+h2{font-size:1.32em;color:var(--brand);margin:52px 0 6px;padding-left:14px;border-left:5px solid var(--brand)}
+h2 .no{display:inline-block;min-width:1.9em;font-weight:800}
+h3{font-size:1.05em;color:var(--brand);margin:26px 0 8px}
+.step{background:var(--card);border:1px solid var(--lin);border-radius:8px;
+  padding:24px 26px;margin:18px 0;box-shadow:0 1px 2px rgba(34,48,42,.05)}
+.duo{display:grid;grid-template-columns:minmax(240px,300px) 1fr;gap:26px;align-items:start}
+@media (max-width:700px){.duo{grid-template-columns:1fr}}
+/* 手机示意图 */
+.phone{background:#0F1713;border-radius:18px;padding:10px;box-shadow:0 4px 14px rgba(34,48,42,.18)}
+.screen{background:#F6F8F6;border-radius:12px;overflow:hidden;font-size:.72em;line-height:1.5}
+.stepsbar{display:flex;gap:4px;padding:6px 10px;background:#fff;border-bottom:1px solid var(--lin);font-size:.9em;color:#98A49D}
+.stepsbar span{flex:1;text-align:center;padding:2px 0;border-radius:4px}
+.stepsbar span.on{background:var(--brand);color:#fff;font-weight:700}
+.s-bar{background:var(--brand);color:#fff;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.s-bar .tag{font-weight:400;font-size:.88em;background:rgba(255,255,255,.16);border-radius:4px;padding:1px 7px}
+.s-body{padding:10px;display:grid;gap:8px}
+.s-card{background:#fff;border:1px solid var(--lin);border-radius:6px;padding:8px 10px}
+.s-card .t{font-weight:700;font-size:1.02em}
+.s-card .m{color:var(--ink2);font-size:.92em;margin-top:2px}
+.pill{display:inline-block;border-radius:4px;padding:0 7px;font-size:.88em;font-weight:700}
+.pill.g{background:var(--ok-soft);color:var(--ok)} .pill.o{background:var(--warn-soft);color:var(--warn)}
+.pill.b{background:#EAF1FB;color:#2C5AA0} .pill.r{background:var(--bad-soft);color:var(--bad)}
+.pill.p{background:var(--purple-soft);color:var(--purple)} .pill.gr{background:#EDF0EE;color:var(--ink2)}
+.s-btn{display:block;text-align:center;background:var(--brand);color:#fff;border-radius:6px;
+  padding:8px 10px;font-weight:700}
+.s-btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+.s-btn.dis{background:#C6CFC9;color:#fff}
+.s-btn.wn{background:var(--warn)} .s-btn.pu{background:var(--purple)}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cell{background:#fff;border:1px solid var(--brand2);border-radius:6px;text-align:center;padding:6px 4px}
+.cell b{display:block;font-size:1.1em}
+.cell span{color:var(--ink2);font-size:.88em}
+.cell.hot{background:var(--brand-soft);border-color:var(--brand)}
+.total{background:var(--brand-soft);border:1px dashed var(--brand2);border-radius:6px;padding:7px 10px;text-align:center}
+.total b{font-size:1.25em;color:var(--brand)}
+.rcard{background:var(--purple-soft);border:1px solid #D8CCEE;border-radius:6px;padding:8px 10px}
+.locgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.loc{background:#fff;border:1px solid var(--lin);border-radius:6px;padding:8px 10px;position:relative}
+.loc .ck{position:absolute;top:-6px;right:-4px;background:var(--ok);color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-size:.85em}
+.loc .co{font-weight:700;color:var(--brand);font-size:.95em}
+.loc .nm{font-weight:700;margin:1px 0 3px}
+.pgb{height:5px;background:#E3E9E5;border-radius:3px;margin-top:5px;overflow:hidden}
+.pgb i{display:block;height:100%;background:var(--brand2)}
+.zt{font-weight:800;color:var(--brand2);font-size:.95em;margin-top:2px}
+.cap{font-size:.8em;color:var(--ink2);text-align:center;margin-top:8px}
+/* 提示框 */
+.note{border-radius:6px;padding:12px 16px;margin:12px 0;font-size:.93em}
+.note b:first-child{display:inline-block;margin-right:4px}
+.note.ok{background:var(--ok-soft);border:1px solid #BFDCCD}
+.note.warn{background:var(--warn-soft);border:1px solid #E8D5AC}
+.note.bad{background:var(--bad-soft);border:1px solid #EAC6BE}
+.note.info{background:var(--brand-soft);border:1px solid #C4D4CB}
+ul.ck{list-style:none;padding-left:0;margin:8px 0}
+ul.ck li{padding-left:26px;position:relative;margin:6px 0}
+ul.ck li::before{content:"✓";position:absolute;left:0;top:0;color:var(--ok);font-weight:800}
+ul.dot{padding-left:1.3em;margin:8px 0}
+ul.dot li{margin:5px 0}
+.kbd{background:#EDF0EE;border:1px solid var(--lin);border-bottom-width:2px;border-radius:4px;
+  padding:0 6px;font-size:.9em;font-weight:700;color:var(--brand)}
+.url{font-family:Menlo,Consolas,monospace;background:#EDF0EE;border-radius:4px;padding:2px 8px;font-weight:700;color:var(--brand)}
+table.tbl{width:100%;border-collapse:collapse;margin:12px 0;font-size:.92em}
+.tbl th{background:var(--brand);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+.tbl td{border:1px solid var(--lin);padding:9px 12px;vertical-align:top;background:#fff}
+.tbl tr:nth-child(even) td{background:#FAFBFA}
+.tbl .sc{min-width:170px}
+.tbl-wrap{overflow-x:auto}
+details{background:var(--card);border:1px solid var(--lin);border-radius:8px;margin:10px 0;padding:0}
+details summary{cursor:pointer;padding:14px 18px;font-weight:700;color:var(--brand);list-style:none;position:relative}
+details summary::after{content:"+";position:absolute;right:18px;font-size:1.2em;color:var(--brand2)}
+details[open] summary::after{content:"−"}
+details .dbody{padding:0 18px 14px;color:var(--ink)}
+nav.toc{background:var(--card);border:1px solid var(--lin);border-radius:8px;padding:14px 18px;margin:22px 0 4px}
+nav.toc .t{font-weight:800;color:var(--brand);font-size:.9em;letter-spacing:.08em;margin-bottom:8px}
+nav.toc ol{display:flex;flex-wrap:wrap;gap:8px 16px;list-style:none;margin:0;padding:0;counter-reset:s}
+nav.toc li{counter-increment:s;font-size:.9em}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--brand2);padding-bottom:1px}
+nav.toc a::before{content:counter(s) " · ";color:var(--brand2);font-weight:700}
+nav.toc a:hover,a:focus-visible{color:var(--brand);outline:2px solid var(--brand);outline-offset:2px;border-radius:2px}
+footer.foot{margin-top:56px;padding-top:18px;border-top:1px solid var(--lin);color:var(--ink2);font-size:.85em}
+.flowline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px;font-size:.88em;font-weight:700}
+.flowline span{background:var(--brand-soft);border:1px solid #C4D4CB;border-radius:6px;padding:5px 11px;color:var(--brand)}
+.flowline i{color:var(--brand2);font-style:normal}
+@page{size:A4 portrait;margin:10mm 11mm}
+@media print{
+  html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{background:#fff;font-size:12px;line-height:1.45}
+  header.cover{padding:24px}
+  nav.toc{display:none}
+  details{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  /* 一步一页 */
+  .step{box-shadow:none;break-before:page;page-break-before:always;break-inside:auto;break-after:auto;padding:14px 16px;margin:0 0 10px}
+  footer{break-inside:avoid}
+  /* 子块完整不拆分，避免大块跳页留出大片空白；duo 例外——放得下时自然上页，放不下时才内部接续 */
+  .step>*{break-inside:avoid}
+  .step>.duo{break-inside:auto}
+  /* 打印密度：压缩内边距，保证开篇等整块内容落在一页内 */
+  .note{padding:8px 12px;margin:8px 0}
+  /* 全宽单栏流式：手机壳与表格并排占满整页宽，杜绝半栏挤压与竖排字 */
+  .duo{display:grid;grid-template-columns:minmax(180px,225px) 1fr;gap:12px;align-items:start}
+  /* 手机壳内容等比收缩，降低大块高度 */
+  .phone{margin:0;font-size:.86em}
+  .phone [style*="min-height"]{min-height:0!important}
+  .tbl-wrap{overflow:visible}
+  /* 表格列宽按内容自适应：键名列不换行收窄，长文列占余宽 */
+  .tbl th,.tbl td{padding:6px 8px}
+  .tbl th:first-child,.tbl td:first-child{white-space:nowrap}
+  #s0 .tbl th:last-child,#s0 .tbl td:last-child{white-space:nowrap}
+  /* 速查表固定列宽：短键列收窄、长文列占主体，杜绝挤压竖排 */
+  #s0 .tbl{table-layout:fixed}
+  #s0 .tbl th:nth-child(1),#s0 .tbl td:nth-child(1){width:16%}
+  #s0 .tbl th:nth-child(2),#s0 .tbl td:nth-child(2){width:56%}
+  #s0 .tbl th:nth-child(3),#s0 .tbl td:nth-child(3){width:28%}
+  /* 示意图内多列格子保持一行三列，不被移动端规则压成竖排 */
+  .grid3{display:grid!important;grid-template-columns:1fr 1fr 1fr!important}
+  .grid2{display:grid!important;grid-template-columns:1fr 1fr!important}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="cover-in">
+    <p class="kicker">餐厅数字化改革 · P027 盘点系统 · 门店培训资料</p>
+    <h1>门店盘点操作 SOP（手机端）</h1>
+    <p class="sub">适用于门店店长与盘点参与人员。开篇先带您认识「门店账号登录后的系统入口」，再跟随九步操作，即可完成一次完整的库位盘点闭环：从盘点前准备（MAPS 确认 + 盘点人登记 + 归位检查），到库位录入、条码报错、单外盘点登记、提交，以及店长/厨师长审批与导出 MAPS 上传盘点系统。手册内所有页面文案均与线上实版逐一核对。</p>
+    <div class="meta-strip">
+      <span>适用系统：门店盘点（手机 H5）</span><span>适用角色：店长 / 盘点人员</span>
+      <span>文档版本：2026-10-25 · V4.1 · 实版核对版</span><span>依据：盘点执行模块方案 V4.1 + 线上页面实况</span>
+    </div>
+  </div>
+</header>
+<main id="doc">
+
+<nav class="toc" aria-label="步骤导航">
+  <div class="t">操作步骤总览（点击直达）</div>
+  <ol>
+    <li><a href="#s0">导航总览</a></li>
+    <li><a href="#s1">登录系统</a></li>
+    <li><a href="#s2">我的盘点单</a></li>
+    <li><a href="#s3">盘点前准备</a></li>
+    <li><a href="#s4">选择库位</a></li>
+    <li><a href="#s5">库位内录入</a></li>
+    <li><a href="#s6">条码问题反馈</a></li>
+    <li><a href="#s7">单外盘点</a></li>
+    <li><a href="#s8">提交盘点单</a></li>
+    <li><a href="#faq">常见问题</a></li>
+  </ol>
+</nav>
+
+<div class="flowline" aria-label="全流程一览">
+  <span>① 登录</span><i>→</i><span>② 我的盘点单</span><i>→</i><span>③ 盘点前准备（MAPS·盘点人·归位）</span><i>→</i>
+  <span>④ 选择库位</span><i>→</i><span>⑤ 库位内录入</span><i>→</i><span>⑥ 遇到问题先报错</span><i>→</i>
+  <span>⑦ 单外盘点登记</span><i>→</i><span>⑧ 提交盘点单</span><i>→</i>
+  <span>⑨ 审批 · 导出 MAPS 并上传</span>
+</div>
+
+<div class="note info" style="margin-top:18px"><b>页面结构</b>盘点页面顶部有一条<b>步骤指示条：1 我的盘点单 → 2 盘点准备 → 3 选择库位 → 4 库位盘点</b>，当前所在步骤会高亮，迷路时看它就能定位自己在哪一步。</div>
+
+<section class="step" id="s0">
+  <h2><span class="no">开篇</span>登录后先看哪里——门店角色导航总览</h2>
+  <p style="margin-top:4px">门店账号登录后，菜单<b>只显示与门店相关的模块</b>（按总部分配的权限）：手机端点页面顶部 <span class="kbd">≡</span> 展开、电脑端左侧常驻。盘点工作全程只涉及下面几个入口，先认一眼，操作时就能快速定位「该点哪里开始」。</p>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="门店账号手机端登录实况示意图：点顶部展开的深绿菜单抽屉，包含原料管理、商品管理、盘点管理、系统管理四组与个人设置，门店盘点与盘点审批被红框标出，底部为系统标语">
+        <div class="screen">
+          <div style="display:flex;min-height:380px">
+            <div style="background:#2C4A3D;width:66%;color:#C9D6CE;padding:12px 10px;font-size:.78em;line-height:1.55">
+              <div style="font-weight:800;color:#fff;font-size:1.3em">商品管理系统</div>
+              <div style="color:#9DB3A7;letter-spacing:.06em">Product Portal</div>
+              <div style="border-top:1px solid rgba(255,255,255,.14);margin:10px 0 5px"></div>
+              <div style="color:#9DB3A7;font-weight:700;margin:2px 0 3px">原料管理</div>
+              <div style="padding:3px 5px;background:rgba(255,255,255,.1);border-left:3px solid #D08770;color:#fff">原料条码库</div>
+              <div style="padding:3px 5px">半成品管理</div>
+              <div style="color:#9DB3A7;font-weight:700;margin:9px 0 3px">商品管理</div>
+              <div style="padding:3px 5px">商品计划</div>
+              <div style="padding:3px 5px">商品条码库</div>
+              <div style="color:#9DB3A7;font-weight:700;margin:9px 0 3px">盘点管理</div>
+              <div style="padding:3px 5px">库位管理</div>
+              <div style="padding:3px 5px;border:2px solid #D06A5A;border-radius:4px;color:#fff;font-weight:700;background:rgba(208,106,90,.18)">门店盘点</div>
+              <div style="padding:3px 5px;margin-top:3px;border:2px solid #D06A5A;border-radius:4px;color:#fff;font-weight:700;background:rgba(208,106,90,.18)">盘点审批</div>
+              <div style="padding:3px 5px">门店报错</div>
+              <div style="color:#9DB3A7;font-weight:700;margin:9px 0 3px">系统管理</div>
+              <div style="padding:3px 5px">问题反馈</div>
+              <div style="border-top:1px solid rgba(255,255,255,.14);margin:10px 0 5px"></div>
+              <div style="padding:3px 5px;color:#E4EDE7">个人设置</div>
+              <div style="color:#8FA79A;text-align:center;margin-top:16px">把复杂交给工具，把人还给价值</div>
+            </div>
+            <div style="flex:1;background:linear-gradient(#9AA09B,#B9BEB9)"></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 0-1　门店账号手机端登录实况（点顶部 ≡ 展开的菜单抽屉；红框＝本次盘点要用）</p>
+    </div>
+    <div>
+      <h3>盘点要用到的模块</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <caption class="cap" style="text-align:left;margin:0 0 6px">入口速查（都在左侧「盘点管理」组）</caption>
+        <thead><tr><th class="sc">菜单入口</th><th>什么时候用</th><th>对应本手册</th></tr></thead>
+        <tbody>
+          <tr><td><b>门店盘点</b></td><td>日常盘点操作主入口（手机 H5）：接任务、准备、录库位、报错、单外、提交</td><td>第①～⑧步</td></tr>
+          <tr><td><b>盘点审批</b></td><td>店长/厨师长审批盘点单、导出 MAPS 并上传盘点系统（仅审批权限账号可见可用）</td><td>第⑨步</td></tr>
+          <tr><td><b>库位管理</b></td><td>盘点前准备「归位检查」被拦截时，来这维护原料/半成品的库位绑定</td><td>第③步</td></tr>
+          <tr><td><b>门店报错</b></td><td>查看已提交报错（单位/皮重/品名等）的处理进度</td><td>第⑥步报错后跟踪</td></tr>
+          <tr><td><b>问题反馈</b></td><td>系统使用问题与故障（系统管理组）</td><td>页脚培训支持</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note ok"><b>快速定位</b>日常盘点 → 点「<b>门店盘点</b>」；审单和导 MAPS → 点「<b>盘点审批</b>」；准备页被归位检查拦住 → 点「<b>库位管理</b>」。</div>
+      <div class="note info"><b>关于权限</b>门店账号只能看到本店相关菜单；「盘点审批」只对拥有审批权限的账号（厨师长/店长）开放——没有这个菜单的账号无需操作第⑨步。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s1">
+  <h2><span class="no">第①步</span>登录系统</h2>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="登录页示意图：输入账号密码后点击登录">
+        <div class="screen">
+          <div class="s-bar"><span>商品管理系统 · 登录</span></div>
+          <div class="s-body">
+            <div class="s-card"><div class="m">账号</div><div class="t" style="color:#9AA8A0">请输入门店账号</div></div>
+            <div class="s-card"><div class="m">密码</div><div class="t" style="color:#9AA8A0">••••••••</div></div>
+            <div class="s-btn">登 录</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 1-1　登录页</p>
+    </div>
+    <div>
+      <h3>操作要点</h3>
+      <ul class="ck">
+        <li>在手机浏览器打开系统地址：<span class="url">goods.copykk.com</span>（门店账号登录入口；如地址有调整，以总部最新通知为准）。</li>
+        <li>输入总部下发的<span class="kbd">门店账号</span>与<span class="kbd">密码</span>，点击【登 录】。</li>
+        <li>登录后进入系统菜单，按上方「导航总览」打开「门店盘点」即可开始（日常盘点都在这个入口）；建议收藏登录页，下次一键进入。</li>
+        <li>账号只给自己用——盘点数量、报错、单外记录都会登记盘点人与设备。</li>
+      </ul>
+      <div class="note info"><b>提示</b>盘点需要网络。信号不佳时可以照常录入（见第⑤步「待同步」说明），但<b>提交盘点单必须在网络良好时进行</b>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s2">
+  <h2><span class="no">第②步</span>我的盘点单——找到本月任务</h2>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="我的盘点单示意图：待准备、盘点中、已提交、已审批四种状态的任务卡片">
+        <div class="screen">
+          <div class="stepsbar"><span class="on">1 我的盘点单</span><span>2 盘点准备</span><span>3 选择库位</span><span>4 库位盘点</span></div>
+          <div class="s-bar"><span>我的盘点单</span></div>
+          <div class="s-body">
+            <div class="s-card"><div class="t">2610-餐厅原物料月盘 <span class="pill o">盘点中</span></div>
+              <div class="m">Café MUJI 上海虹桥荟聚 · PD261025002-500722</div>
+              <div class="m">盘点范围 26 个库位 · 协同设备 2 台</div>
+              <div class="s-btn" style="margin-top:6px">继续盘点</div></div>
+            <div class="s-card"><div class="t">2610-测（特殊盘） <span class="pill b">待准备</span></div>
+              <div class="m">截至 10-18</div>
+              <div class="s-btn ghost" style="margin-top:6px">开始准备</div></div>
+            <div class="s-card"><div class="t">2609-餐厅原物料月盘 <span class="pill o">已提交</span></div>
+              <div class="m"><span style="border:1.5px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font-weight:700;padding:1px 9px;font-size:.92em">撤回</span> 与「已提交」并排显示，审批前可点撤回</div></div>
+            <div class="s-card"><div class="t">2608-月盘 <span class="pill gr">已审批</span></div>
+              <div class="m">数据已锁定，只读查看</div></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 2-1　我的盘点单</p>
+    </div>
+    <div>
+      <h3>看懂任务状态</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <caption class="cap" style="text-align:left;margin:0 0 6px">盘点单状态一览（与线上状态标签一致）</caption>
+        <thead><tr><th>状态</th><th>含义</th><th>你能做什么</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill b">待准备</span></td><td>总部已下发，门店尚未开始</td><td>点【开始准备】进入盘点前准备</td></tr>
+          <tr><td><span class="pill o">盘点中</span></td><td>已进入盘点（显示库位完成度与已盘行数）</td><td>点【继续盘点】接着录，进度自动保留</td></tr>
+          <tr><td><span class="pill o">已提交</span></td><td>门店已提交，店长/厨师长审批中，数据锁定</td><td>卡上显示【撤回】按钮，审批前可点它退回修改</td></tr>
+          <tr><td><span class="pill gr">已审批</span></td><td>审批完成、数据锁定</td><td>只读查看结果</td></tr>
+          <tr><td><span class="pill r">已退回</span></td><td>总部审批退回</td><td>页内红条显示退回原因与提示「盘点数据已保留，可直接修改后重新提交；准备环节需再次确认」</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note ok"><b>放心</b>盘点中途退出、换手机、关网页都不丢数据——「盘点中」显示已完成库位、已盘行数与协同设备数，<b>断点续盘</b>直接接着录。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s3">
+  <h2><span class="no">第③步</span>盘点前准备——三件事：MAPS 确认 · 盘点人 · 归位检查</h2>
+  <p style="margin-top:4px">进入任务后先过「盘点前准备」页。页面上从上到下是三张卡片，全部通过后底部按钮才会变绿放行。</p>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="盘点前准备示意图：①确认MAPS出入库已完成 ②盘点人登记 ③归位检查三项未归位红色提示，底部按钮提示有3项未归位">
+        <div class="screen">
+          <div class="stepsbar"><span>1</span><span class="on">2 盘点准备</span><span>3</span><span>4</span></div>
+          <div class="s-bar"><span>盘点前准备</span></div>
+          <div class="s-body">
+            <div class="s-card"><div class="t">2610-餐厅原物料月盘 <span class="pill o">盘点中</span></div>
+              <div class="m">Café MUJI 上海虹桥荟聚</div>
+              <div class="m">PD261025002-500722 · 盘点范围 26 个库位 · 协同设备 0 台</div></div>
+            <div class="s-card"><div class="t">① 确认 MAPS 出入库已完成</div>
+              <div class="m">本店本月出入库单据已全部过账　<b style="color:var(--brand)">☑</b></div></div>
+            <div class="s-card"><div class="t">② 盘点人</div>
+              <div class="m">测试　<span class="pill gr">选名单</span></div>
+              <div class="m"><span class="pill g">测试</span></div>
+              <div class="m" style="font-size:.9em">同一账号多台设备协同盘点时，各设备分别登记人名；名单由本店自动沉淀，可增删改。</div></div>
+            <div class="s-card" style="border-color:#EAC6BE;background:var(--bad-soft)">
+              <div class="t" style="color:var(--bad)">③ 归位检查：3 项原料/半成品未归位</div>
+              <div class="m">以下物品尚未绑定到本店任何库位，无法开始盘点，请先到「库位管理」维护：</div>
+              <div class="m" style="color:var(--ink)">· 李锦记醇香黄豆酱800G · 鼎丰鲜甜面酱200G · 心里美萝卜</div>
+              <div class="s-btn ghost" style="margin-top:6px">去「库位管理」维护</div></div>
+            <div class="s-btn dis">有 3 项原料/半成品未归位</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 3-1　盘点前准备页（未归位时底部按钮灰显并提示原因）</p>
+    </div>
+    <div>
+      <h3>① 确认 MAPS 出入库已完成（勾选）</h3>
+      <p>确认<b>本店本月出入库单据已全部过账</b>后勾选确认框。</p>
+      <h3>② 盘点人（必填）</h3>
+      <ul class="dot">
+        <li>在输入框<b>直接输入姓名</b>，或点【选名单】从本店沉淀的名单里点选。</li>
+        <li>名单管理：点选名单后进入「选择盘点人」再点【名单管理】，可增、改、删；历史盘点单的人名为当时快照，不受影响。</li>
+        <li><b>同一账号多台设备协同盘点时，各设备分别登记人名</b>——每台设备只登记一次，之后每行数据自动带上盘点人。</li>
+      </ul>
+      <h3>③ 归位检查（系统自动比对）</h3>
+      <ul class="dot">
+        <li>系统把<b>本任务全部盘点品</b>与本店库位配置实时比对。</li>
+        <li>通过 → 绿色「③ 归位检查通过｜全部原料与半成品已绑定库位」。</li>
+        <li>未归位 → 红色卡片列出「N 项原料/半成品未归位」及物品清单，处理办法：点【去「库位管理」维护】把列出的原料/半成品补进对应库位，回来刷新即可。</li>
+      </ul>
+      <h3>底部按钮会「说话」</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <caption class="cap" style="text-align:left;margin:0 0 6px">按钮文案随完成情况自动变化</caption>
+        <thead><tr><th class="sc">按钮显示</th><th>意思</th></tr></thead>
+        <tbody>
+          <tr><td>有 N 项原料/半成品未归位（灰）</td><td>先去库位管理把物品归位</td></tr>
+          <tr><td>请先确认 MAPS 出入库已完成（灰）</td><td>勾选第①项</td></tr>
+          <tr><td>请填写盘点人（灰）</td><td>第②项输入或点选姓名</td></tr>
+          <tr><td><b>我已准备好，开始盘点</b>（绿）</td><td>三关全过，点击进入选择库位</td></tr>
+        </tbody>
+      </table></div>
+      <div class="note warn"><b>注意</b>准备确认是<b>任务级一次性</b>的：第一台设备点【我已准备好，开始盘点】后任务进入「盘点中」，其他设备再进入将直达选择库位页，不会再出现准备页（但各设备仍需登记自己的盘点人）。总部退回的单据重新进入时，准备环节需再次确认。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s4">
+  <h2><span class="no">第④步</span>选择库位</h2>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="选择库位示意图：任务头卡显示已完成库位数与盘点人，库位网格卡片带进度条与完成勾，底部单外盘点入口与提交按钮">
+        <div class="screen">
+          <div class="stepsbar"><span>1</span><span>2</span><span class="on">3 选择库位</span><span>4</span></div>
+          <div class="s-bar"><span>选择库位</span></div>
+          <div class="s-body">
+            <div class="s-card"><div class="t">2610-餐厅原物料月盘 <span class="pill o">盘点中</span></div>
+              <div class="m">已完成 2/4 库位 · 盘点人：测试</div>
+              <div class="m" style="color:var(--purple)">协同中：张、李</div></div>
+            <div class="zt">按库位盘点（可多人同时进不同库位）</div>
+            <div class="locgrid">
+              <div class="loc"><div class="ck">✓</div><div class="co">CW-01</div><div class="nm">常温干货区</div>
+                <div class="m">12 / 12 项</div><div class="pgb"><i style="width:100%"></i></div></div>
+              <div class="loc"><div class="co">LC-02</div><div class="nm">冷藏区</div>
+                <div class="m">8 / 10 项</div><div class="pgb"><i style="width:80%"></i></div><div class="m" style="color:var(--purple)">张</div></div>
+              <div class="loc"><div class="co">LD-03</div><div class="nm">冷冻区</div>
+                <div class="m">0 / 5 项</div><div class="pgb"><i style="width:0"></i></div></div>
+              <div class="loc"><div class="co">BP-04</div><div class="nm">备品区</div>
+                <div class="m">3 / 2 项</div><div class="pgb"><i style="width:100%"></i></div></div>
+            </div>
+            <div class="s-card" style="background:var(--purple-soft);border-color:#D8CCEE"><div class="t" style="color:var(--purple)">单外盘点</div>
+              <div class="m">盘点单之外的原料例外登记　<span class="pill p">3 条</span></div></div>
+            <div class="s-btn">提交盘点单</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 4-1　选择库位页（网格卡片 + 单外入口 + 提交按钮）</p>
+    </div>
+    <div>
+      <h3>操作要点</h3>
+      <ul class="ck">
+        <li>头卡显示<b>已完成 N/M 库位 · 盘点人：某某</b>；有多台设备协同时会显示「协同中：张、李」。</li>
+        <li>库位网格：每张卡 = <b>库位编码 + 区域名 + 已录/应录项数 + 进度条</b>，完成的库位右上角打 ✓。</li>
+        <li>点卡片进入该库位录入（见第⑤步）；已完成的库位也可随时点进去复查修改（提交前都可改）。</li>
+        <li><b>多人协同</b>：不同设备可同时进不同库位各盘各的；若某设备还没登记盘点人，进库位时会先弹「请先登记盘点人」窗口，点选或输入姓名确认后即可开始。</li>
+        <li>本页还有两个重要入口：<b>紫色「单外盘点」卡片</b>（第⑦步）和<b>【提交盘点单】按钮</b>（第⑧步）。提交按钮任何时候都显示，但<b>全部库位完成后才允许提交</b>。</li>
+      </ul>
+      <div class="note info"><b>提示</b>单据已提交/已审批后，本页会显示提示条「本单已提交总部｜审批期间盘点数据锁定，不可修改」或「本单已审批完成｜盘点数据已锁定」，库位卡不可再点。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s5">
+  <h2><span class="no">第⑤步</span>库位内盘点录入（核心）</h2>
+  <p style="margin-top:4px">点开库位卡进入录入页。页面顶部是<b>搜索框（搜品名 / 条码）</b>，下方条目<b>按「温层 → 分类 → 名称」排列，半成品排最后</b>——每一组有温层标题和分类标题，逐行卡片录入。</p>
+
+  <h3>5-1　认识行卡与「三入口」录入格</h3>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="库位录入示意图：温层分组标题、原料行卡三入口输入格与合计换算、停用与半成品标签">
+        <div class="screen">
+          <div class="stepsbar"><span>1</span><span>2</span><span>3</span><span class="on">4 库位盘点</span></div>
+          <div class="s-bar"><span>冷藏区</span><span class="tag">LC-02</span></div>
+          <div class="s-body">
+            <div class="s-card"><div class="m">🔍 搜品名 / 条码</div></div>
+            <div class="zt">▍冷藏（2～8℃）</div>
+            <div class="zt" style="font-weight:600;color:var(--ink2)">乳制品</div>
+            <div class="s-card"><div class="t">唯品常温牛奶 <span class="pill g">✓ 已盘</span>
+              <span style="float:right;color:var(--warn)">⚠</span></div>
+              <div class="m">2701010002093 · 皮重30g/件</div>
+              <div class="grid3" style="margin-top:6px">
+                <div class="cell"><b>150</b><span>散量 g</span></div>
+                <div class="cell hot"><b>3</b><span>盒</span></div>
+                <div class="cell hot"><b>2</b><span>箱（每箱12盒）</span></div>
+              </div>
+              <div class="total" style="margin-top:6px">合计 <b>27,060 g</b>　<span style="font-size:.85em">=2箱+3盒+150g</span></div>
+              <div class="m" style="font-size:.88em">已扣皮重 150g（30g×5件）· 盘点人：测试 · <span style="color:var(--brand)">备注</span></div></div>
+            <div class="s-card"><div class="t">日式乌冬面 <span class="pill p">半成品</span> <span class="pill o">已停用可盘</span></div>
+              <div class="m">69xxxxxxxxxx</div>
+              <div class="grid2" style="margin-top:6px">
+                <div class="cell"><b>0</b><span>份/个</span></div>
+                <div class="cell"><b>0</b><span>箱（每箱15个）</span></div>
+              </div>
+              <div class="total" style="margin-top:6px">合计 <b>0 份</b></div></div>
+            <div class="s-card"><div class="t">1883 桂花糖浆</div>
+              <div class="m">g 制 · 瓶(1000g) · 无箱规格 → 两格</div></div>
+            <div class="s-btn ghost" style="margin-top:2px">暂存返回库位</div>
+            <div class="s-btn">完成此库位</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 5-1　库位录入页（温层分组 + 三入口行卡）</p>
+    </div>
+    <div>
+      <div class="tbl-wrap"><table class="tbl">
+        <caption class="cap" style="text-align:left;margin:0 0 6px">三入口怎么填（系统自动算总量）</caption>
+        <thead><tr><th class="sc">入口</th><th>填什么</th><th>换算规则</th></tr></thead>
+        <tbody>
+          <tr><td><b>散量</b>（g / 份）</td><td>拆零的零头数量</td><td>直接按 g 或份计入</td></tr>
+          <tr><td><b>单个</b>（盒 / 瓶 / 个）</td><td>整包整瓶件数</td><td>个 × 单个重量（卡片上标注）</td></tr>
+          <tr><td><b>箱</b></td><td>整箱件数</td><td>箱 × 每箱个数 × 单个重量</td></tr>
+          <tr><td><b>份制原料</b></td><td>份与个合并一格</td><td>1 份 = 1 个，两格合一；有箱规格再加箱格</td></tr>
+        </tbody>
+      </table></div>
+      <p>格子按该原料的规格<b>自动增减</b>：三规格三格、两规格两格；每行标注换算依据，照着填即可，<b>合计自动算出</b>。</p>
+      <div class="note info"><b>例子</b>常温牛奶：散量 150g + 3 盒（3×1000g）+ 2 箱（2×12×1000g）→ 系统自动算合计并<b>自动扣皮重</b>（行卡标注皮重时，如 30g×5 件）。</div>
+      <h3>5-2　搜索：快速定位要盘的原料</h3>
+      <p>库位条目多时，用录入页顶部的搜索框（<span class="kbd">🔍 搜品名 / 条码</span>）直达目标行：</p>
+      <ul class="dot">
+        <li><b>输品名片段</b>：如输「牛奶」，列表即时过滤，只显示名称含「牛奶」的行卡；</li>
+        <li><b>输条码任意一段</b>：拿着实物核对时，扫/输条码最快——即使只输中间几位也能筛出来；</li>
+        <li>过滤时<b>所属的温层、分类标题自动跟随显示</b>，分组结构不乱；</li>
+        <li>点输入框右侧 <span class="kbd">×</span> 清空搜索，恢复完整列表。</li>
+      </ul>
+      <div class="note info"><b>放心</b>搜索只是<b>筛选显示</b>，不会改动任何已录数据——已录的行照样带「✓ 已盘」，离线暂存与自动保存都不受影响；每次进入库位时搜索框自动清空。</div>
+      <h3>5-3　行卡上的其他标识</h3>
+      <ul class="dot">
+        <li><b>「已停用可盘」黄标</b>：原料已停用但只要店里有存量就照实录入；<b>「半成品」紫标</b>：半成品条目，同样按实际盘。</li>
+        <li><b>「✓ 已盘」</b>：该行已保存过数值；右上角 <b>⚠ 按钮</b>是一键报错入口（第⑥步）。</li>
+        <li><b>备注</b>：点行卡合计行的「备注」可展开输入框（差异说明等），随数据一起保存。</li>
+      </ul>
+      <h3>5-4　保存与暂存</h3>
+      <ul class="dot">
+        <li><b>自动保存</b>：输入约 1 秒后或光标离开输入框时自动上传，行上出现「✓ 已保存 时间」。</li>
+        <li><b>离线可盘</b>：断网时数据先存本机，页面顶部出现「<b>待同步 N 行（已本地保存）</b>」角标，恢复网络自动补传清零。</li>
+        <li><b>暂存返回库位</b>：随时点底部【暂存返回库位】回到库位导航页，已录内容全部保留。</li>
+      </ul>
+      <h3>5-5　完成此库位</h3>
+      <p>点底部【完成此库位】时系统校验该库位<b>每一行都有值</b>。存在没录的行时弹出：</p>
+      <div class="note warn" style="margin-top:6px"><b>弹窗「本库位还有 N 项未盘」</b>——「请逐项确认：确认已盘过但为空按 0 计，或返回继续盘。」每项默认勾选，点【确认未盘项按 0】完成并返回库位导航；拿不准就点【返回继续盘点】。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s6">
+  <h2><span class="no">第⑥步</span>条码问题反馈——随手报错</h2>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="报错弹窗示意图：标题报错加品名，五个问题类型单选，选择其他时出现说明文本框，底部提交报错按钮">
+        <div class="screen">
+          <div class="s-bar"><span>报错 · 唯品常温牛奶</span></div>
+          <div class="s-body">
+            <div class="s-card"><div class="m">选择问题类型提交，不影响继续盘点</div>
+              <div class="m" style="color:var(--brand);font-weight:700">◉ 盘点最小单位/包规/箱柜错误</div>
+              <div class="m" style="color:var(--ink2)">○ 皮重错误</div>
+              <div class="m" style="color:var(--ink2)">○ 品名错误</div>
+              <div class="m" style="color:var(--ink2)">○ 本店从未使用</div>
+              <div class="m" style="color:var(--ink2)">○ 其他（请说明）</div>
+              <div class="m" style="border:1px solid var(--lin);border-radius:5px;padding:5px 8px;margin-top:6px;color:#9AA8A0">填写具体问题…</div></div>
+            <div class="s-btn">提交报错</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 6-2　行卡右上角 ⚠ 打开的报错弹窗</p>
+    </div>
+    <div>
+      <h3>什么时候用</h3>
+      <p>发现这条原料的<b>基础信息不对</b>（不是数量问题）时，点<b>行卡右上角的 ⚠ 报错按钮</b>（示意 6-1 红框处），在弹窗里选择问题类型：</p>
+      <div class="s-card" role="img" aria-label="行卡示意：唯品常温牛奶已盘，行卡右上角的报错按钮用红框标出" style="position:relative;margin:2px 0 3px">
+        <span aria-hidden="true" style="position:absolute;top:6px;right:6px;border:2px solid #D06A5A;border-radius:6px;background:#FDF3F0;color:#C0492F;width:30px;height:30px;font-weight:800;line-height:26px;text-align:center">⚠</span>
+        <div class="t" style="font-size:1.02em">唯品常温牛奶 <span class="pill g">✓ 已盘</span></div>
+        <div class="m">2701010002093 · 皮重 30g/件</div>
+        <div class="grid3" style="margin:8px 0 6px">
+          <div style="background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 4px;text-align:center"><b style="font-size:1.15em">150</b><br><span class="m">散量 g</span></div>
+          <div style="background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 4px;text-align:center"><b style="font-size:1.15em">3</b><br><span class="m">盒</span></div>
+          <div style="background:var(--card);border:1px solid var(--line);border-radius:4px;padding:7px 4px;text-align:center"><b style="font-size:1.15em">2</b><br><span class="m">箱（每箱12盒）</span></div>
+        </div>
+        <div style="background:var(--line-soft);border-radius:4px;padding:5px 8px;text-align:center;font-weight:800">合计 27,060 g <span style="font-weight:400">=2箱+3盒+150g</span></div>
+        <div class="m" style="margin-top:5px">已扣皮重 150g（30g×5件）· 盘点人：测试 · 备注</div>
+      </div>
+      <p class="cap">示意 6-1　行卡右上角的 ⚠ 报错按钮（红框处）</p>
+      <ul class="dot">
+        <li><b>盘点最小单位/包规/箱柜错误</b>——卡片上的单个重量、每箱个数与实物不符；</li>
+        <li><b>皮重错误</b>——去皮重量不对；</li>
+        <li><b>品名错误</b>——名称与实物对不上；</li>
+        <li><b>本店从未使用</b>——本店根本没有这个原料；</li>
+        <li><b>其他（请说明）</b>——选它会展开说明框，需填写具体问题才能提交。</li>
+      </ul>
+      <p>报错会连同条码、品名、盘点人一起记录到问题反馈（模块：盘点 / 门店盘点）。</p>
+      <div class="note ok"><b>放心</b>报错<b>不影响继续盘点</b>：先按实际情况把数量录上，提交报错让总部修正主数据，两边同时进行。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s7">
+  <h2><span class="no">第⑦步</span>单外盘点——盘到「清单外」的原料</h2>
+  <p style="margin-top:4px">在<b>选择库位页</b>点紫色卡片<b>【单外盘点】</b>（显示已登记条数）——用来登记<b>不在本任务盘点清单内</b>、但店里实际有存量的原料（例如已下架但还有库存、总部漏排盘的现用原料）。登记独立存放，随盘点单进 MAPS 导出。</p>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="单外盘点弹窗示意图：条码输入与校验按钮，校验命中条码库自动带出名称与单位，原因三选一，已登记列表">
+        <div class="screen">
+          <div class="s-bar"><span>单外盘点</span><span class="tag" style="background:rgba(255,255,255,.16)">3 条</span></div>
+          <div class="s-body">
+            <div class="zt" style="color:var(--purple)">新登记</div>
+            <div class="rcard"><div class="t">原料条码（以采购维护条码为准）</div>
+              <div class="m">6901234567890　<span class="pill p">校验</span></div>
+              <div class="m" style="color:var(--ok);font-weight:700;margin-top:4px">✓ 条码库已带出</div>
+              <div class="m" style="color:var(--ink)"><b>烘焙豆</b>（在用）</div>
+              <div class="t" style="margin-top:6px">原料名称（自动带出）</div><div class="m">烘焙豆</div>
+              <div class="t" style="margin-top:6px">盘点数量（按 g 盘）</div><div class="m">1,200 g</div>
+              <div class="t" style="margin-top:6px">原因（单选）</div>
+              <div class="m" style="color:var(--brand);font-weight:700">◉ 已下架原料　○ 现用原料漏维护　○ 其他</div>
+              <div class="t" style="margin-top:6px">备注（选填）</div>
+              <div class="s-btn pu" style="margin-top:8px">登记单外盘点</div></div>
+            <div class="zt" style="color:var(--purple)">已登记</div>
+            <div class="rcard"><div class="m"><b style="color:var(--purple)">保鲜膜</b> <span class="pill p">现用原料漏维护</span> <span style="float:right">删</span></div>
+              <div class="m">6905678… · 350g · 冷藏区 · 测试</div></div>
+            <div class="s-btn ghost">关闭</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 7-1　单外盘点弹窗（可连续登记多条）</p>
+    </div>
+    <div>
+      <h3>填条码 → 点【校验】后的三种结果</h3>
+      <p>条码须为 <b>13 位数字</b>（位数不对系统会提示「条码须为 13 位数字，当前输入 N 位」）。校验后：</p>
+      <div class="tbl-wrap"><table class="tbl">
+        <caption class="cap" style="text-align:left;margin:0 0 6px">条码三层校验（以采购维护条码为准）</caption>
+        <thead><tr><th>校验结果</th><th>系统提示</th><th>你要做什么</th></tr></thead>
+        <tbody>
+          <tr><td><b>① 在本任务盘点单内</b></td><td>「该原料在盘点计划内：{名称}<br>请到 {库位} 正常盘点，不要登记单外。」</td><td>点【去 {库位} 盘点】到原位置正常录入，<b>不要登记单外</b></td></tr>
+          <tr><td><b>② 条码库/半成品库已收录，但不在盘点单</b></td><td>「✓ 条码库已带出 / 半成品库已带出」+ 名称（在用/已停用）</td><td>名称自动带出，填实盘 g 数 + 选原因 +【登记单外盘点】</td></tr>
+          <tr><td><b>③ 两边都没有</b></td><td>「条码库与半成品库均未收录，将手动创建单外记录。」</td><td>手填名称 + 填 g 数 + 选原因</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="dot">
+        <li><b>原因三选一</b>：已下架原料 / 现用原料漏维护 / 其他；可加备注（选填）。</li>
+        <li>登记后就地显示在「<b>已登记</b>」清单（名称+原因+条码+g 数+库位+盘点人），登记错了可点【删】删除。</li>
+        <li>可<b>连续登记</b>多条；登记的库位默认为当前所在库位。</li>
+      </ul>
+      <div class="note ok"><b>放心</b>单外记录独立存放、随盘点单进 MAPS 导出——放心登记，不会弄乱正常盘点数据。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s8">
+  <h2><span class="no">第⑧步</span>提交盘点单</h2>
+  <p style="margin-top:4px">在<b>选择库位页</b>点【提交盘点单】，弹出三段确认窗。核对完毕点【确认提交】。</p>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="提交确认弹窗示意图：①库位完成状态 ②未盘项复核勾选 ③合计预览，底部确认提交与返回按钮">
+        <div class="screen">
+          <div class="s-bar"><span>提交盘点单</span></div>
+          <div class="s-body">
+            <div class="zt">① 库位完成状态</div>
+            <div class="s-card"><div class="m">常温干货区 <span class="pill g">✓ 已完成</span></div>
+              <div class="m">冷藏区 <span class="pill g">✓ 已完成</span></div>
+              <div class="m">冷冻区 <span class="pill g">✓ 已完成</span></div>
+              <div class="m">备品区 <span class="pill g">✓ 已完成</span></div></div>
+            <div class="zt">② 未盘项复核（2 项）</div>
+            <div class="s-card" style="border-color:#E8D5AC;background:var(--warn-soft)">
+              <div class="m">未盘项默认按 0 计，请逐项确认「确认没漏盘 / 按 0 计」：</div>
+              <div class="m">☑ 1883 桂花糖浆 · 69… · 冷藏区 <span class="pill o">按 0 计</span></div>
+              <div class="m">☑ 日式乌冬面 · 冷冻区 <span class="pill o">按 0 计</span></div></div>
+            <div class="zt">③ 合计预览</div>
+            <div class="s-card"><div class="m">唯品常温牛奶（g）：<b>27,060</b></div>
+              <div class="m">火腿炒蛋三明治（份）：<b>32</b></div>
+              <div class="m">…按原料自动汇总</div></div>
+            <div class="m" style="font-size:.9em">提交后总部审批前可撤回修改；数据不会清空。</div>
+            <div class="s-btn">确认提交</div>
+            <div class="s-btn ghost">返回</div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 8-1　提交确认弹窗（三段结构）</p>
+    </div>
+    <div>
+      <h3>提交前最后三道关</h3>
+      <ul class="dot">
+        <li><b>① 库位完成状态</b>——每个库位显示「✓ 已完成」或「未完成 已录/应录」；未全部完成时也可提交，但未盘项必须逐条确认；</li>
+        <li><b>② 未盘项复核（N 项）</b>——「未盘项默认按 0 计，请逐项确认「确认没漏盘 / 按 0 计」：」每项默认勾选；<b>一个都不勾会被拦截</b>（提示「存在未盘项，请先勾选确认」）；没有未盘项时显示绿色「✓ 无未盘项，全部库位均已录入」；</li>
+        <li><b>③ 合计预览</b>——按原料自动汇总跨库位合计（各库位明细永久留痕可追溯），门店提交前就能看到最终数。</li>
+      </ul>
+      <div class="note bad"><b>必须在线</b>提交时系统在线校验最新状态；离线请等「待同步」清零、网络良好时再提交。</div>
+      <h3>提交之后</h3>
+      <ul class="dot">
+        <li>单据进入<b>「已提交」</b>，数据锁定，等待<b>店长/厨师长审批</b>（第⑨步）；弹窗与状态页都会提示「提交后总部审批前可撤回修改；数据不会清空」；</li>
+        <li>审批通过前需改动：回到<b>我的盘点单</b>，任务卡上点【撤回】（示意 8-2 红框处）——确认框会说明「撤回后单据回到「盘点中」，已盘数据保留，可继续修改」，改完重新提交；</li>
+        <li>审批<b>退回</b>：任务变「已退回」，页内红条显示退回原因，重新进入从「盘点前准备」开始（数据已保留，可直接修改后重新提交）。</li>
+      </ul>
+      <div class="phone" role="img" aria-label="我的盘点单页面示意：门店只能看到本店盘点单，已提交的任务卡标题右侧是撤回按钮与已提交标注，整卡用红框标出" style="max-width:300px;margin:6px auto 3px">
+        <div class="screen">
+          <div class="s-bar"><span>≡ 门店盘点</span></div>
+          <div class="s-body">
+            <div class="stepsbar"><span class="on">1 我的盘点单</span><span>2 盘点准备</span><span>3 选择库位</span><span>4 库位盘点</span></div>
+            <div class="m" style="font-weight:800">Cafe MUJI · Cafe区域</div>
+            <div class="s-card" style="outline:2px solid #D06A5A;outline-offset:2px">
+              <div class="t" style="display:flex;align-items:center;gap:6px"><span style="flex:1">2610-餐厅原物料月盘</span><span style="border:1.5px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font-weight:700;padding:2px 10px;font-size:.92em">撤回</span><span class="pill o">已提交</span></div>
+              <div class="m">Café MUJI 上海虹桥荟聚</div>
+              <div class="m">PD261025002-500722 · 截止 2026-10-25</div>
+              <div class="m">已盘 42 / 42 项</div><div class="pgb"><i style="width:100%"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="cap" style="text-align:center">示意 8-2　门店端只能看到本店盘点单；已提交的任务卡右侧出现【撤回】按钮与「已提交」标注（红框处）</p>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s9">
+  <h2><span class="no">第⑨步</span>店长/厨师长审批 · 导出 MAPS 并上传盘点系统</h2>
+  <p style="margin-top:4px">门店提交只是盘点数据「交卷」。还需由<b>拥有盘点审批权限的厨师长/店长账号</b>完成审批，并在审批通过后<b>导出 MAPS 表格、上传至 MAPS 盘点系统</b>——这一步做完，本次盘点才算完整闭环。</p>
+  <div class="duo">
+    <div>
+      <div class="phone" role="img" aria-label="审批页示意图：顶部筛选页签，任务卡显示已审批状态、提交时间、已盘进度，按钮为查看明细、导出MAPS、例外清单">
+        <div class="screen">
+          <div class="s-bar"><span>门店盘点审批</span></div>
+          <div class="s-body">
+            <div class="s-card"><div class="m"><span class="pill g">全部</span> <span class="pill gr">待审批</span> <span class="pill gr">盘点中</span> <span class="pill gr">已审批</span> <span class="pill gr">已退回</span> <span class="pill gr">待准备</span></div></div>
+            <div class="s-card"><div class="t">2610-餐厅原物料月盘 <span class="pill g">已审批</span></div>
+              <div class="m" style="font-weight:700;color:var(--ink)">Café MUJI 上海虹桥荟聚</div>
+              <div class="m">PD261025001-500722 · 提交 2026-10-25 11:58:28</div>
+              <div class="m">已盘 42 / 42 项（100%）</div>
+              <div class="pgb"><i style="width:100%"></i></div>
+              <div class="m" style="margin-top:6px"><span class="pill gr">查看明细</span> <span class="pill p">导出 MAPS</span> <span class="pill gr">例外清单</span></div></div>
+            <div class="s-card" style="border-color:#C4D4CB"><div class="t">2610-测（特殊盘） <span class="pill b">待审批</span></div>
+              <div class="m"><span class="pill gr">查看明细</span> <span class="pill g">通过</span> <span class="pill r">退回</span></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="cap">示意 9-1　审批页（待审批卡带【通过】【退回】，已审批卡解锁【导出 MAPS】）</p>
+    </div>
+    <div>
+      <h3>审批人怎么操作</h3>
+      <ul class="dot">
+        <li><b>入口</b>：用厨师长/店长账号登录系统，打开「门店盘点审批」；顶部页签可按 全部 / 待审批 / 盘点中 / 已审批 / 已退回 / 待准备 筛选。</li>
+        <li><b>审批前核对</b>：待审批单点【查看明细】——抽屉里是<b>原料合计表（自动对比上次已审批盘点，首盘无环比基准）</b>和<b>单外盘点区块</b>，确认数量无异常。</li>
+        <li><b>通过</b>：点【通过】，确认框会提示「<b>确认审批通过该盘点单？通过后 MAPS 导出解锁。</b>」确认后单据变「已审批」。</li>
+        <li><b>退回</b>：点【退回】必须填写退回原因（弹窗说明「退回原因必填，将展示给门店；确认后本单状态变为「已退回」，门店可修正后重新提交」）——门店端会看到原因红条并重新走准备→录入→提交。</li>
+      </ul>
+      <h3>审批通过后：导出 MAPS 并上传</h3>
+      <ul class="ck">
+        <li>已审批的任务卡上出现【<b>导出 MAPS</b>】（未审批时该按钮不可用，系统会提示「审批通过后才能导出 MAPS 盘点数据」）。</li>
+        <li>点击下载 Excel：<b>每个库位一个 sheet（sheet 名=库位名）</b>；登记过单外的任务会自动追加「<b>单外盘点</b>」sheet。</li>
+        <li>将导出的表格<b>上传至 MAPS 盘点系统</b>，完成本次盘点的最终归档。</li>
+        <li>【<b>例外清单</b>】可随时单独导出单外盘点记录，供 MAPS 侧核对例外项。</li>
+      </ul>
+      <div class="note warn"><b>提醒</b>审批通过后门店端数据即锁定（只读）。导出 MAPS 与上传盘点系统是审批人的收尾动作——<b>审批通过 ≠ 闭环，上传 MAPS 后才算完成</b>。</div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="faq">
+  <h2>常见问题 FAQ</h2>
+  <details open>
+    <summary>Q1　盘点到一半手机没电 / 换了个人接着盘，数据会丢吗？</summary>
+    <div class="dbody">不会。数据自动保存（输入后约 1 秒或离开输入框即上传），「我的盘点单」里任务显示「盘点中」和已盘行数，任何设备登录同一账号点【继续盘点】接着录。多人可同时在不同库位盘点，各设备分别登记盘点人。</div>
+  </details>
+  <details open>
+    <summary>Q2　店里网络信号差，能离线盘吗？</summary>
+    <div class="dbody">能。离线期间照常录入，页面顶部出现「待同步 N 行（已本地保存）」角标，数据先存本机；恢复网络后自动补传、角标自动清零。但<b>提交盘点单必须在线</b>——录完找个信号好的地方再提交。</div>
+  </details>
+  <details open>
+    <summary>Q3　某行一直不填会怎样？</summary>
+    <div class="dbody">「完成此库位」时会被拦下弹「本库位还有 N 项未盘」复核清单；最终提交时未盘项集中在「② 未盘项复核」，逐项勾选「确认没漏盘 / 按 0 计」后按 0 计并留痕（一项不勾会拦截提交）。所以确实没货的行可以空着到最后统一确认；有货的一定要录。</div>
+  </details>
+  <details open>
+    <summary>Q4　发现卡片上的单位/重量信息和实物对不上，数量还能录吗？</summary>
+    <div class="dbody">能。先按实际库存数量录入（数量按卡片换算口径尽量准确），同时点行卡右上角 ⚠ 选「盘点最小单位/包规/箱柜错误」或「皮重错误」提交报错，总部会修主数据。报错不影响继续盘点。</div>
+  </details>
+  <details open>
+    <summary>Q5　盘到一个清单里没有的原料怎么办？</summary>
+    <div class="dbody">先回选择库位页点紫色【单外盘点】卡，输入 13 位条码点【校验】：如果在盘点计划内，系统会提示它所在库位，去那里正常盘（不要登记单外）；如果不在单内，条码库/半成品库会自动带出名称，按 g 填实盘数、选原因、点【登记单外盘点】即可；都没收录就手填名称创建。登记错了可在「已登记」清单里删掉重录。</div>
+  </details>
+  <details open>
+    <summary>Q6　提交之后发现录错了怎么办？</summary>
+    <div class="dbody">提交后数据锁定，但<b>总部审批通过前可以撤回</b>：在「我的盘点单」找到「已提交」的任务，卡上有【撤回】按钮——撤回后单据回到「盘点中」，已盘数据保留，改完重新提交。已审批的只能联系总部处理。</div>
+  </details>
+  <details open>
+    <summary>Q7　同一原料在两个库位都有，怎么录？</summary>
+    <div class="dbody">在各自库位分别录入实际存量，提交确认窗的「③ 合计预览」会按原料自动汇总跨库位合计，各库位明细永久留痕可追溯。</div>
+  </details>
+  <details open>
+    <summary>Q8　底部按钮显示「有 N 项原料/半成品未归位」点不动？</summary>
+    <div class="dbody">这是盘点前准备的归位检查在拦截：点卡片上的【去「库位管理」维护】，把列出的原料/半成品绑定到本店库位，回来刷新。若按钮提示「请先确认 MAPS 出入库已完成」或「请填写盘点人」，对应补上第①②项即可。</div>
+  </details>
+</section>
+
+<footer class="foot">
+  <p>门店盘点操作 SOP（手机端）· 依据《盘点执行模块方案 V4.1》编制，全部页面文案、按钮与弹窗于 2026-10-25 与线上实版（inventory_execute H5）逐字核对 · 系统入口 <span class="url">goods.copykk.com</span>（以总部最新通知为准）</p>
+  <p>培训支持：操作疑问请联系总部餐厅数字化改革项目组；系统故障走问题反馈通道。</p>
+</footer>
+</main>
+<script>
+(function(){
+  function q(){return [].slice.call(document.querySelectorAll('details'))}
+  var st=[];
+  window.addEventListener('beforeprint',function(){
+    st=q().map(function(d){return d.open});
+    q().forEach(function(d){d.open=true});
+  });
+  window.addEventListener('afterprint',function(){
+    q().forEach(function(d,i){d.open=st[i]||false});
+  });
+})();
+</script>
+<script src="/static/js/ime_guard.js?v=20261129"></script>
+</body>
+</html>

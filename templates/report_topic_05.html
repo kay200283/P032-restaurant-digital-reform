@@ -1,0 +1,514 @@
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>门店盘点流程优化汇报（上海 · 新六百店 × 前滩店）</title>
+<style>
+:root{
+  --accent:#2D4A3E; --accent-2:#1F352C; --accent-soft:#EAF1ED;
+  --ink:#1C2B24; --muted:#5B6B63; --line:#D7E0DB; --bg:#F6F8F7; --card:#FFFFFF;
+  --warn:#B9770E; --warn-soft:#FBF3E4; --bad:#A63D2F; --bad-soft:#F9ECE9;
+  --ok:#2E7D5B; --ok-soft:#E8F4EE;
+  --radius:12px; --shadow:0 1px 2px rgba(31,53,44,.06),0 4px 14px rgba(31,53,44,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Source Han Sans SC",sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.65; font-size:15px;
+  overflow-wrap:break-word;
+}
+main{max-width:1240px;margin:0 auto;padding:0 20px 56px}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid #7FA893;outline-offset:2px;border-radius:4px}
+header.top{
+  background:linear-gradient(135deg,var(--accent-2),var(--accent));
+  color:#fff;padding:34px 20px 30px;
+}
+header.top .inner{max-width:1240px;margin:0 auto}
+.badge-line{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.badge{
+  display:inline-block;font-size:12px;letter-spacing:.08em;padding:3px 10px;border-radius:999px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);
+}
+.badge.preview{background:#E8C15A;color:#4A3808;border-color:#E8C15A;font-weight:600}
+h1{font-size:clamp(22px,3.2vw,32px);line-height:1.3;margin:0 0 8px;font-weight:700}
+header.top p.sub{margin:0;color:rgba(255,255,255,.82);font-size:14px}
+nav.toc{
+  position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--line);
+}
+nav.toc .inner{max-width:1240px;margin:0 auto;padding:8px 20px;display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{
+  font-size:13.5px;color:var(--accent);text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:600;
+}
+nav.toc a:hover{background:var(--accent-soft)}
+section{margin-top:40px}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}
+.sec-no{
+  font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);
+  border-radius:8px;padding:2px 10px;white-space:nowrap;
+}
+h2{font-size:21px;margin:0;font-weight:700}
+.sec-lead{color:var(--muted);font-size:14px;margin:2px 0 18px}
+/* 痛点与目标 */
+.bg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pain{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow);
+}
+.pain h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bad);flex:none}
+.pain p{margin:0;font-size:13.5px;color:var(--muted)}
+.pain .nums{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  font-size:12.5px;background:var(--bad-soft);color:var(--bad);border-radius:8px;padding:3px 9px;font-weight:600;
+}
+.goal{
+  margin-top:14px;background:var(--accent);color:#fff;border-radius:var(--radius);
+  padding:18px 22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow);
+}
+.goal .label{font-size:14px;color:rgba(255,255,255,.85)}
+.goal .flow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.goal .big{font-size:clamp(26px,4vw,38px);font-weight:800;line-height:1.1}
+.goal .big small{font-size:14px;font-weight:600;color:rgba(255,255,255,.75);display:block;margin-top:2px}
+.goal .arrow{font-size:26px;color:#E8C15A}
+.goal .means{font-size:13px;color:rgba(255,255,255,.8);max-width:460px}
+/* 卡片 */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.kpi{
+  background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);
+  border-radius:var(--radius);padding:16px 18px 14px;box-shadow:var(--shadow);
+}
+.kpi .k-label{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .k-num{font-size:clamp(24px,3vw,32px);font-weight:800;color:var(--accent);line-height:1.25;margin-top:4px}
+.kpi .k-num .unit{font-size:14px;font-weight:600;color:var(--muted)}
+.kpi .k-note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.kpi.accent2{border-top-color:var(--warn)}
+.kpi.accent2 .k-num{color:var(--warn)}
+.kpi.ok{border-top-color:var(--ok)}
+.kpi.ok .k-num{color:var(--ok)}
+/* 流程图 */
+figure.flowbox{margin:18px 0 0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;box-shadow:var(--shadow)}
+figure.flowbox svg{width:100%;height:auto;display:block}
+figure.flowbox figcaption{font-size:12.5px;color:var(--muted);padding:8px 6px 2px;text-align:center}
+/* 方案表 */
+.table-scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+table.plan{border-collapse:collapse;width:100%;min-width:1080px;font-size:13px}
+table.plan caption{text-align:left;padding:12px 16px 0;font-size:12.5px;color:var(--muted)}
+table.plan th,table.plan td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+table.plan thead th{
+  background:var(--accent);color:#fff;font-size:12.5px;white-space:nowrap;position:sticky;top:0;
+}
+table.plan tbody th[scope=row]{font-weight:700;color:var(--accent);white-space:nowrap}
+table.plan td.num,table.plan th.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+table.plan .p1row{background:var(--warn-soft)}
+table.plan .p1row tbodyth,table.plan th.p1tag{color:var(--warn)}
+table.plan tfoot td{background:var(--accent-soft);font-weight:700;font-size:12.5px}
+table.plan .mini{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:2px}
+.tagp1{display:inline-block;font-size:11px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:1px 6px}
+/* 推进计划 */
+.timeline{display:flex;gap:0;flex-wrap:wrap;margin:18px 0 6px}
+.tl-item{flex:1 1 200px;min-width:200px;position:relative;padding:0 14px 18px 0}
+.tl-item::before{
+  content:"";position:absolute;left:0;top:7px;width:100%;height:2px;background:var(--line);
+}
+.tl-item:first-child::before{left:14px}
+.tl-dot{
+  position:relative;z-index:1;width:16px;height:16px;border-radius:50%;background:#fff;
+  border:4px solid var(--accent);margin-bottom:10px;
+}
+.tl-item .t-date{font-weight:800;color:var(--accent);font-size:14.5px}
+.tl-item .t-name{font-size:13.5px;color:var(--muted)}
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:8px}
+.phase{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow);
+}
+.phase h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.phase h3 .ph{font-size:11.5px;font-weight:700;background:var(--accent-soft);border-radius:6px;padding:2px 8px;margin-right:8px;vertical-align:2px}
+.phase ul{margin:0;padding-left:18px}
+.phase li{font-size:13.5px;color:var(--ink);margin-bottom:6px}
+footer.notes{
+  margin-top:44px;border-top:1px solid var(--line);padding-top:16px;
+  font-size:12.5px;color:var(--muted);
+}
+footer.notes strong{color:var(--ink)}
+@media (max-width:720px){
+  main{padding:0 14px 44px}
+  section{margin-top:30px}
+  .goal{padding:16px}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  nav.toc{display:none}
+  header.top{padding:20px}
+  .kpi-grid,.bg-grid,.plan-grid{gap:8px}
+  section{margin-top:22px;page-break-inside:avoid}
+  .table-scroll{overflow:visible;border:none}
+  table.plan{min-width:0;font-size:10.5px}
+  table.plan thead th{position:static}
+  figure.flowbox{page-break-inside:avoid}
+  .pain,.kpi,.phase{box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <div class="badge-line">
+      
+      <span class="badge">2026-10-22</span>
+      <span class="badge">上海 · 新六百店 × 前滩店</span>
+    </div>
+    <h1>门店盘点流程优化汇报</h1>
+    <p class="sub">规范盘点流程 · 简化盘点单位 · 提升盘点数据准确性 —— 盘盈亏比目标 1.79% → 1.5%</p>
+  </div>
+</header>
+
+<nav class="toc" aria-label="页内导航">
+  <div class="inner">
+    <a href="#bg">1 · 背景与目标</a>
+    <a href="#flow">2 · 既有盘点流程</a>
+    <a href="#plan">3 · 后续解决方案</a>
+    <a href="#rollout">4 · 推进计划</a>
+  </div>
+</nav>
+
+<main id="doc">
+
+<!-- ================= 1 背景与目标 ================= -->
+<section id="bg" aria-labelledby="h-bg">
+  <div class="sec-head"><span class="sec-no">01</span><h2 id="h-bg">项目背景与目标</h2></div>
+  <p class="sec-lead">门店原材料、半成品条码繁多且盘点单位无规则，错盘、漏盘频繁发生；目标通过规范流程、简化单位与系统化录入，在 2027 上期把盘盈亏比压降至 1.5%。</p>
+
+  <div class="bg-grid">
+    <article class="pain">
+      <h3><span class="dot" aria-hidden="true"></span>条码繁多</h3>
+      <p>系统库存品与门店实际在用品规模大，账实对应关系复杂，维护依赖门店经验。</p>
+      <div class="nums">
+        <span class="chip">系统库 700+ 品</span>
+        <span class="chip">在用 500+ 品</span>
+        <span class="chip">箱规格 130 条</span>
+      </div>
+    </article>
+    <article class="pain">
+      <h3><span class="dot" aria-hidden="true"></span>盘点单位无规则</h3>
+      <p>按克 / 按包 / 按份 / 按箱混用、缺免换算；半成品按成品称重，还原原料靠人工折算（如意式面煮制前后同码、熟重人工"减半"）。</p>
+      <div class="nums">
+        <span class="chip">622 原料：按 g 509 / 按份 113</span>
+        <span class="chip">换算全靠人工</span>
+      </div>
+    </article>
+    <article class="pain">
+      <h3><span class="dot" aria-hidden="true"></span>错盘、漏盘频发</h3>
+      <p>手抄实时库存 426 行＋手写二次誊录，数据经手多次易错；差异计算停留在 Excel，结果未沉淀。</p>
+      <div class="nums">
+        <span class="chip">新六百上月实发盘错 1 起</span>
+        <span class="chip">前滩月度复盘 ≤5 SKU</span>
+        <span class="chip">600实盘簿 52 行负库存</span>
+      </div>
+    </article>
+  </div>
+
+  <div class="goal">
+    <div class="flow">
+      <div class="big">1.79%<small>2026 下期现状（盘盈亏比）</small></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="big">≤1.5%<small>2027 上期目标</small></div>
+    </div>
+    <p class="means">路径：规范盘点流程（任务派发＋库位档案）＋ 简化盘点单位（按克/按份免换算直录）＋ 提升盘点数据准确性（扫码直录、系统自动算差、线上审批）。</p>
+  </div>
+</section>
+
+<!-- ================= 2 既有盘点流程 ================= -->
+<section id="flow" aria-labelledby="h-flow">
+  <div class="sec-head"><span class="sec-no">02</span><h2 id="h-flow">既有盘点流程（现状）</h2></div>
+  <p class="sec-lead">月度盘点共 6 个环节（另有盘点前准备），全程手写＋Excel 串联；新六百另有一个特有环节"手抄系统实时库存"。</p>
+
+  <figure class="flowbox">
+    <svg viewBox="0 0 1240 440" role="img" aria-labelledby="svgtitle svgdesc" xmlns="http://www.w3.org/2000/svg">
+      <title id="svgtitle">既有盘点流程：盘点前准备与六个环节</title>
+      <desc id="svgdesc">流程为：盘点前准备→①下发盘点底表→②维护底表拆区域→③现场清点→④录入区域别Excel→⑤汇总成上传表→⑥差异复盘；新六百特有环节手抄实时库存（5-6人时）挂在现场清点与录入Excel之间。</desc>
+      <!-- 人员泳道标签 -->
+      <g font-size="11" fill="#5B6B63" text-anchor="middle" font-weight="600">
+        <text x="115" y="34">门店管理岗</text>
+        <text x="283" y="34">总部 → 门店</text>
+        <text x="451" y="34">店长 / 厨师长</text>
+        <text x="619" y="34">清点员工 2-4 人</text>
+        <text x="787" y="34">吧台/厨房、王超</text>
+        <text x="955" y="34">王伟 / 王超</text>
+        <text x="1123" y="34">店长 / 俞昊成</text>
+      </g>
+      <line x1="30" y1="44" x2="1210" y2="44" stroke="#D7E0DB" stroke-width="1"></line>
+      <!-- 主链卡片 -->
+      <g>
+        <!-- 准备 -->
+        <rect x="40" y="64" width="150" height="132" rx="10" fill="#EAF1ED" stroke="#2D4A3E" stroke-width="1"></rect>
+        <text x="115" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2D4A3E">盘点前准备</text>
+        <text x="115" y="118" text-anchor="middle" font-size="10.5" fill="#1C2B24">单据结清</text>
+        <text x="115" y="136" text-anchor="middle" font-size="10.5" fill="#1C2B24">维护在店原料</text>
+        <text x="115" y="176" text-anchor="middle" font-size="10.5" fill="#5B6B63">月度</text>
+        <!-- 1 -->
+        <rect x="208" y="64" width="150" height="132" rx="10" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.4"></rect>
+        <text x="283" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2D4A3E">① 下发盘点底表</text>
+        <text x="283" y="118" text-anchor="middle" font-size="10.5" fill="#1C2B24">Excel · 按月</text>
+        <text x="283" y="136" text-anchor="middle" font-size="10.5" fill="#1C2B24">（新品才下发）</text>
+        <text x="283" y="176" text-anchor="middle" font-size="10.5" fill="#5B6B63">总部制作</text>
+        <!-- 2 -->
+        <rect x="376" y="64" width="150" height="132" rx="10" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.4"></rect>
+        <text x="451" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2D4A3E">② 维护底表·拆区域</text>
+        <text x="451" y="118" text-anchor="middle" font-size="10.5" fill="#1C2B24">门店自划区域 sheet</text>
+        <text x="451" y="136" text-anchor="middle" font-size="10.5" fill="#1C2B24">上新维护 1-2h / 3 个月</text>
+        <text x="451" y="176" text-anchor="middle" font-size="10.5" fill="#5B6B63">店长 / 厨师长</text>
+        <!-- 3 -->
+        <rect x="544" y="64" width="150" height="132" rx="10" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.4"></rect>
+        <text x="619" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2D4A3E">③ 现场清点</text>
+        <text x="619" y="118" text-anchor="middle" font-size="10.5" fill="#1C2B24">手写 A4 / 打印清单</text>
+        <text x="619" y="136" text-anchor="middle" font-size="10.5" fill="#1C2B24">前滩：仓库电脑直录</text>
+        <text x="619" y="176" text-anchor="middle" font-size="10.5" fill="#5B6B63">新六百 6 ｜ 前滩 5.5-6 人时</text>
+        <!-- 4 -->
+        <rect x="712" y="64" width="150" height="132" rx="10" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.4"></rect>
+        <text x="787" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2D4A3E">④ 录入区域别 Excel</text>
+        <text x="787" y="118" text-anchor="middle" font-size="10.5" fill="#1C2B24">Ctrl+F 定位 · 手 key</text>
+        <text x="787" y="136" text-anchor="middle" font-size="10.5" fill="#1C2B24">新六百 2 ｜ 前滩 0.5 人时</text>
+        <text x="787" y="176" text-anchor="middle" font-size="10.5" fill="#5B6B63">誊录 + 做导入表</text>
+        <!-- 5 -->
+        <rect x="880" y="64" width="150" height="132" rx="10" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.4"></rect>
+        <text x="955" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2D4A3E">⑤ 汇总成上传表</text>
+        <text x="955" y="118" text-anchor="middle" font-size="10.5" fill="#1C2B24">手工登记成上传格式</text>
+        <text x="955" y="136" text-anchor="middle" font-size="10.5" fill="#1C2B24">新六百 0.08 ｜ 前滩并入④</text>
+        <text x="955" y="176" text-anchor="middle" font-size="10.5" fill="#5B6B63">王伟 / 王超登记</text>
+        <!-- 6 -->
+        <rect x="1048" y="64" width="150" height="132" rx="10" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.4"></rect>
+        <text x="1123" y="92" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2D4A3E">⑥ 差异复盘</text>
+        <text x="1123" y="118" text-anchor="middle" font-size="10.5" fill="#1C2B24">上传 MAPS → 差异页</text>
+        <text x="1123" y="136" text-anchor="middle" font-size="10.5" fill="#1C2B24">0.25-0.5 人时</text>
+        <text x="1123" y="176" text-anchor="middle" font-size="10.5" fill="#5B6B63">完结 / 确认最终结果</text>
+      </g>
+      <!-- 箭头 -->
+      <g stroke="#2D4A3E" stroke-width="1.6" fill="#2D4A3E">
+        <line x1="190" y1="130" x2="202" y2="130"></line><polygon points="202,126 210,130 202,134"></polygon>
+        <line x1="358" y1="130" x2="370" y2="130"></line><polygon points="370,126 378,130 370,134"></polygon>
+        <line x1="526" y1="130" x2="538" y2="130"></line><polygon points="538,126 546,130 538,134"></polygon>
+        <line x1="694" y1="130" x2="706" y2="130"></line><polygon points="706,126 714,130 706,134"></polygon>
+        <line x1="862" y1="130" x2="874" y2="130"></line><polygon points="874,126 882,130 874,134"></polygon>
+        <line x1="1030" y1="130" x2="1042" y2="130"></line><polygon points="1042,126 1050,130 1042,134"></polygon>
+      </g>
+      <!-- P1 旁支 -->
+      <g>
+        <path d="M 619 196 C 619 240, 660 240, 660 252" fill="none" stroke="#B9770E" stroke-width="1.4" stroke-dasharray="5 4"></path>
+        <path d="M 787 196 C 787 240, 760 240, 760 252" fill="none" stroke="#B9770E" stroke-width="1.4" stroke-dasharray="5 4"></path>
+        <rect x="545" y="252" width="330" height="86" rx="10" fill="#FBF3E4" stroke="#B9770E" stroke-width="1.3" stroke-dasharray="6 4"></rect>
+        <text x="710" y="278" text-anchor="middle" font-size="13" font-weight="700" fill="#B9770E">手抄系统实时库存（新六百特有 · P1）</text>
+        <text x="710" y="300" text-anchor="middle" font-size="11" fill="#1C2B24">盘点前逐行手抄/手贴 426 行，供 Excel 公式自算差异</text>
+        <text x="710" y="320" text-anchor="middle" font-size="11.5" font-weight="700" fill="#B9770E">2 人 × 2-3h ＝ 5-6 人时 · 无意义动作</text>
+      </g>
+      <!-- 底部注释 -->
+      <text x="620" y="392" text-anchor="middle" font-size="12" fill="#5B6B63">月度循环 · 全流程实测：前滩 ≈6.5-7 人时/次 ｜ 新六百 ≈13.6-14.6 人时/次（含手抄实时库存 5-6 人时）</text>
+      <text x="620" y="414" text-anchor="middle" font-size="11" fill="#8A968F">工时口径＝人数 × 墙钟时长（10-22 与前滩厨师长王超专项确认后口径）</text>
+    </svg>
+    <figcaption>既有月度盘点全流程（依据 10-15 / 10-18 跟岗调研与 10-22 前滩后厨专项确认）</figcaption>
+  </figure>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="k-label">盘点步骤数量</div>
+      <div class="k-num">6 <span class="unit">步 / 环节</span></div>
+      <div class="k-note">另有盘点前准备；新六百另有"手抄实时库存"特有环节（P1）</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">两店平均盘点人时（剔除手抄库存）</div>
+      <div class="k-num">7.5-8.3 <span class="unit">人时/次</span></div>
+      <div class="k-note">新六百 8.6-9.6 ｜ 前滩 6.5-7（均剔除手抄实时库存 5-6 人时）</div>
+    </div>
+    <div class="kpi accent2">
+      <div class="k-label">理论预估工时（现状 → 改善后）</div>
+      <div class="k-num">6-8.5 → 2.4-3.3 <span class="unit">人时/次</span></div>
+      <div class="k-note">现状实测均值 7.9 在理论带内；改善后按扫码直录 15-20s/品估算，降约 55-70%</div>
+    </div>
+    <div class="kpi ok">
+      <div class="k-label">两店当前盘点差异率（2026-09）</div>
+      <div class="k-num">1.8% / 2.1%</div>
+      <div class="k-note">前滩 1.8% ｜ 新六百 2.1% → 目标 ≤1.5%</div>
+    </div>
+  </div>
+
+  <p class="sec-lead" style="margin-top:14px;font-size:12.5px">理论预估口径：在用条码约 500 品（系统库 700+、在用 500+）× 单品耗时（现状：找位＋清点＋手写/直录 30-45s；改善后：扫码＋免换算直录 15-20s）＋ 固定环节（准备 0.5h、复盘 0.25-0.5h）。实测高于纯理论部分主要为营业穿插、非专职清点与等待损耗。</p>
+</section>
+
+<!-- ================= 3 解决方案 ================= -->
+<section id="plan" aria-labelledby="h-plan">
+  <div class="sec-head"><span class="sec-no">03</span><h2 id="h-plan">后续解决方案（对应课题报告 1 / 2 / 3）</h2></div>
+  <p class="sec-lead">按既有盘点流程环节展开：课题 1（盘点发起＋库位管理）、课题 2（原料半成品联动＋库位绑定商品）、课题 3（门店执行端：库位盘点＋离线并发）已全部于 2026-10-18 上线。</p>
+
+  <div class="table-scroll">
+  <table class="plan">
+    <caption>改善方案与工时对照（工时单位：人时/次；"改善前"为两店实测，"改善后"为系统上线后设计值，"理论预估"按条码量模型估算）</caption>
+    <thead>
+      <tr>
+        <th scope="col" style="width:52px">序号</th>
+        <th scope="col" style="width:150px">流程描述</th>
+        <th scope="col" style="width:225px">问题点</th>
+        <th scope="col">改善方案</th>
+        <th scope="col" class="num" style="width:128px">改善前工时</th>
+        <th scope="col" class="num" style="width:120px">改善后工时</th>
+        <th scope="col" class="num" style="width:150px">理论预估工时</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">①</th>
+        <td>下发盘点底表</td>
+        <td>总部按月下发 Excel 底表（新品才更新），版本散、与系统库脱节，档案变更靠人工同步</td>
+        <td><strong>系统任务派发</strong>（课题 1）：总部创建月盘/周盘/特殊盘自动下发门店，盘点范围按 is_inventory 圈定，任务号自动生成（PD+日期+流水），提交/审核状态三态可追踪</td>
+        <td class="num">月度 Excel 下发<span class="mini">（未量化，总部侧）</span></td>
+        <td class="num">≈0</td>
+        <td class="num">≈0</td>
+      </tr>
+      <tr>
+        <th scope="row">②</th>
+        <td>维护底表 · 拆区域</td>
+        <td>门店自划区域 sheet 自行维护；库位无系统档案，落位全凭经验（P12）；上新维护每 3 个月 1-2h</td>
+        <td><strong>库位管理＋库位绑定商品</strong>（课题 1/2）：门店自建库位档案（店编-流水编号），候选链四步取交集把原料绑定到库位，温层筛选＋一键全选聚合</td>
+        <td class="num">上新维护 1-2h<span class="mini">/3 个月（前滩）</span></td>
+        <td class="num">盘点日 ≈0<span class="mini">建档一次性；新原料"未归位"自助归位</span></td>
+        <td class="num">≈0<span class="mini">（含于准备）</span></td>
+      </tr>
+      <tr>
+        <th scope="row">③</th>
+        <td>现场清点</td>
+        <td>大堂/后厨分区手写 A4 或打印清单，手写＋计算慢、易错盘漏盘；单位无规则需人工换算</td>
+        <td><strong>手机 H5 按库位盘点</strong>（课题 3）：扫码＋三入口录入（散量 g/份＋单个＋箱格）统一公式免换算；盘点前两道确认（库位归位检查＋MAPS 单据勾选）；断网 IndexedDB 暂存、自动上行</td>
+        <td class="num">新六百 6<br>前滩 5.5-6</td>
+        <td class="num">2.1-2.8</td>
+        <td class="num">500 品 × 15-20s<br>≈ 2.1-2.8</td>
+      </tr>
+      <tr class="p1row">
+        <th scope="row" class="p1tag"><span class="tagp1">P1</span></th>
+        <td>手抄实时库存<span class="mini">（新六百特有）</span></td>
+        <td>盘点前把系统实时库存逐行手抄/手贴 426 行进盘点表，供 Excel 公式自算差异——纯搬运、无意义，数据经手二次出错</td>
+        <td><strong>取消</strong>：任务快照即账面基准（课题 1），差异由系统"实存环比上次同店同原料"自动计算（课题 3），账面数零手抄</td>
+        <td class="num">5-6</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+      </tr>
+      <tr>
+        <th scope="row">④</th>
+        <td>录入区域别 Excel</td>
+        <td>手写数字回岗后二次誊录 Excel，Ctrl+F 定位手 key，占用正式员工整段工时</td>
+        <td><strong>现场直录即数据</strong>（课题 3）：手机录入即系统数据，行级拆解式留痕、可追溯到人（设备指纹＋盘点人登记），区域别 Excel 中转取消</td>
+        <td class="num">新六百 2<br>前滩 0.5</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+      </tr>
+      <tr>
+        <th scope="row">⑤</th>
+        <td>汇总成上传表</td>
+        <td>手工把区域表登记成上传格式，汇总链路长、格式易错</td>
+        <td><strong>系统自动合计＋导出</strong>（课题 3）：同一原料多库位自动 Σ 合计；全部库位完成方可提交、未盘项逐项确认；审批后一键导出 MAPS 格式（含库位明细＋单外区块）</td>
+        <td class="num">新六百 0.08<br>前滩并入④</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+      </tr>
+      <tr>
+        <th scope="row">⑥</th>
+        <td>差异复盘</td>
+        <td>差异计算停留 Excel（新六百手填实时库存＋公式），店长人工金额验算、跨楼层找货；结果未沉淀</td>
+        <td><strong>系统差异环比＋线上审批</strong>（课题 3）：差异自动生成；四角色审批流转、退回必填原因；半成品按应产率换算（消耗＝盘点差×投入÷产出，损耗计入不假性盘亏，课题 2）</td>
+        <td class="num">0.25-0.5</td>
+        <td class="num">0.25-0.5<span class="mini">人工判定保留，计算归零</span></td>
+        <td class="num">0.25-0.5</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4">全流程合计：改善前实测 新六百 ≈13.6-14.6 ｜ 前滩 ≈6.5-7 人时/次（两店平均、剔除手抄 ≈7.5-8.3）</td>
+        <td class="num">≈13.6-14.6<br>≈6.5-7</td>
+        <td class="num" colspan="2">改善后理论 ≈2.4-3.3 人时/次（较两店平均降约 55-70%）</td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+
+  <p class="sec-lead" style="margin-top:12px;font-size:12.5px">配套机制（课题 3）：单外盘点例外登记（条码三层校验：在单内直达 / 自动带出 / 手输创建，原因单选、独立存储不参与合计）；总部审批后解锁 MAPS 导出；二期规划语音批次、MAPS 导入回写、半成品条码映射（semi_barcode_links，待数据）。</p>
+</section>
+
+<!-- ================= 4 推进计划 ================= -->
+<section id="rollout" aria-labelledby="h-rollout">
+  <div class="sec-head"><span class="sec-no">04</span><h2 id="h-rollout">推进计划</h2></div>
+  <p class="sec-lead">10 月底在 CF-荟聚、CM-千树、DN-新六百 三店展开新系统盘点流程测试，按"测试前 — 测试中 — 测试后"三段推进。</p>
+
+  <div class="timeline" aria-label="时间轴">
+    <div class="tl-item">
+      <div class="tl-dot" aria-hidden="true"></div>
+      <div class="t-date">10 月底</div>
+      <div class="t-name">新系统盘点流程测试<br>CF-荟聚 · CM-千树 · DN-新六百</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" aria-hidden="true"></div>
+      <div class="t-date">11 月</div>
+      <div class="t-name">按库位盘点第一阶段全量推进</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" aria-hidden="true"></div>
+      <div class="t-date">12 月</div>
+      <div class="t-name">语音盘点 2.0</div>
+    </div>
+  </div>
+
+  <div class="plan-grid">
+    <article class="phase">
+      <h3><span class="ph">测试前</span>查缺补漏</h3>
+      <ul>
+        <li>基于系统数据、门店盘点单核对库位-商品绑定覆盖与温层归属（课题 2 候选链）</li>
+        <li>核对条码 / 单位 / 箱规换算与应产率配置，补齐缺漏</li>
+      </ul>
+    </article>
+    <article class="phase">
+      <h3><span class="ph">测试中</span>实测与记录</h3>
+      <ul>
+        <li>实际测算各环节耗时（清点 / 录入 / 提交 / 审批），校准理论预估模型</li>
+        <li>记录门店对盘点条码的报错等问题（单外盘点＋报错流转入口）</li>
+      </ul>
+    </article>
+    <article class="phase">
+      <h3><span class="ph">测试后</span>修复与治理</h3>
+      <ul>
+        <li>核实测试期全部报错，修复既有数据与配置问题</li>
+        <li>落实其他店铺的数据治理，逐步向 26 家门店铺开</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<footer class="notes">
+  <p><strong>数据来源与口径</strong>：本汇报数字取自《门店盘点流程调研报告》（数字化改革 · 工作管理 · 课题报告 4 号；2026-10-15 / 10-18 新六百店＋前滩店跟岗调研，2026-10-22 与前滩厨师长王超专项确认）及课题报告 1 / 2 / 3（盘点管理模块方案，2026-10-18 上线，编制 Kay）。工时口径＝人数 × 墙钟时长；"理论预估工时"按在用条码约 500 品 × 单品耗时模型估算，假设见第 2 节注。内部资料，请勿外传。</p>
+</footer>
+
+</main>
+
+<script>
+(function(){
+  try{
+    document.querySelectorAll('nav.toc a[href^="#"]').forEach(function(a){
+      a.addEventListener('click',function(ev){
+        try{
+          var id=a.getAttribute('href').slice(1);
+          var t=document.getElementById(id);
+          if(t){ev.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}
+        }catch(e){}
+      });
+    });
+  }catch(e){}
+})();
+</script>
+
+
+<script src="/static/js/ime_guard.js?v=20261129"></script>
+</body></html>
