@@ -1,6 +1,4 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
+<html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>P027 盘点管理模块 · 基建期方案（盘点发起 + 库位管理）</title>
@@ -172,13 +170,13 @@ pre .c{color:#8FA898}
 
   <h3>1.2 模型演进对照<span class="tag">本次变化</span></h3>
   <div class="tblwrap"><table class="tbl">
-    <tr><th style="width:150px">维度</th><th>v1.0（10-15）</th><th>v2.0（本次）</th><th>演进原因</th></tr>
+    <tbody><tr><th style="width:150px">维度</th><th>v1.0（10-15）</th><th>v2.0（本次）</th><th>演进原因</th></tr>
     <tr><td><b>单据组织</b></td><td>一店一期一张，系统按月自动生成</td><td><span class="pill new">新</span>总部创建<b>盘点任务</b>，选门店范围派发，任务×门店展开为门店盘点单</td><td>支持月盘/周盘/特殊盘多类型与定向盘点</td></tr>
     <tr><td><b>盘点品范围</b></td><td>按门店在售条码 BOM 自动推导</td><td><span class="pill new">新</span>任务指定：全部原料 或 批量勾选特定原料（创建时快照）</td><td>总部可控范围；包材耗材等类型预留</td></tr>
     <tr><td><b>分区/库位</b></td><td>全局 zone_type 枚举 ＋ 分类映射推导 ＋ 门店例外</td><td><span class="pill new">新</span><b>库位管理</b>：门店自建储存位置（店编-序号），盘点执行时按库位落位</td><td>门店最了解自己店内布局；免去映射维护</td></tr>
     <tr><td><b>任务类型</b></td><td>仅月度盘期 period</td><td><span class="pill new">新</span>月盘 / 周盘 / 特殊盘；盘点类型：原物料 / 包材耗材 / 其他</td><td>本次需求</td></tr>
     <tr><td><b>完成状态</b></td><td>draft→counting→review→done</td><td>列表呈现 <span class="pill st-pend">待盘点</span> <span class="pill st-sub">已提交</span> <span class="pill st-aud">已审核</span> 三态；门店单内部状态机沿用 v1（下期实现）</td><td>本期列表先立三态口径</td></tr>
-  </table></div>
+  </tbody></table></div>
 
   <div class="callout decide"><span class="t">本期范围</span>
     <b>做</b>：盘点发起（任务 CRUD ＋ 清单/门店展开 ＋ 完成情况统计 ＋ 导出）、库位管理（门店库位 CRUD ＋ 店别隔离 ＋ 导出）、编号墓碑机制、手机端卡片式适配、权限与导航。<b>不做</b>：门店执行端录入、审核流、报告与对比、语音/扫码（均属下期【盘点任务】）。
@@ -209,10 +207,10 @@ pre .c{color:#8FA898}
 
   <h3>2.2 权限矩阵<span class="tag">role_permissions 预置</span></h3>
   <div class="tblwrap"><table class="tbl">
-    <tr><th>模块 key</th><th>名称/分组</th><th>admin</th><th>企划</th><th>门店</th><th>采购料理</th><th>总部运营</th><th>TP</th><th>大区管理</th></tr>
+    <tbody><tr><th>模块 key</th><th>名称/分组</th><th>admin</th><th>企划</th><th>门店</th><th>采购料理</th><th>总部运营</th><th>TP</th><th>大区管理</th></tr>
     <tr><td><code>inventory_launch</code></td><td>盘点发起 / 盘点管理</td><td><b>full</b></td><td>—</td><td>—</td><td><b>full</b></td><td><b>full</b></td><td>—</td><td>—</td></tr>
     <tr><td><code>inventory_location</code></td><td>库位管理 / 盘点管理</td><td><b>full</b></td><td>—</td><td><b>full</b></td><td><b>full</b></td><td><b>full</b></td><td>—</td><td><b>full</b></td></tr>
-  </table></div>
+  </tbody></table></div>
   <ul>
     <li>"—"= 不写入 role_permissions（LEVEL_ORDER 判 none）：菜单不可见、URL 直达重定向、写接口 403，双防线＋write_guard 全套复刻。</li>
     <li>盘点发起三方全开（<b>full</b>，含删除）：管理员/采购料理/总部运营均可增删改（10-18 拍板）。</li>
@@ -344,22 +342,22 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
 
   <h3>5.1 创建表单与联动</h3>
   <div class="tblwrap"><table class="tbl">
-    <tr><th style="width:130px">字段</th><th>规范</th></tr>
+    <tbody><tr><th style="width:130px">字段</th><th>规范</th></tr>
     <tr><td>任务类型</td><td>单选：月盘 / 周盘 / 特殊盘（必填）</td></tr>
     <tr><td>盘点类型</td><td>单选：原物料 / 包材耗材 / 其他。包材耗材、其他本期<b>预留选项置灰</b>（选中提示"暂未开放"），本次仅开放原物料</td></tr>
     <tr><td>起止日期</td><td>date 输入，年月日；校验 end ≥ start</td></tr>
     <tr><td>任务名称</td><td>月盘/周盘<b>自动生成只读</b>；特殊盘必选手输（查重防重名仅提示不拦截）</td></tr>
-    <tr><td>盘点品范围</td><td>单选：<b>全部原料</b> 或 <b>勾选原料</b>（弹窗多选：分类树筛选＋名称/编码模糊搜索＋已选计数）。候选范围＝<code>status=&#39;启用&#39; AND is_inventory=&#39;是&#39;</code>——即原料条码库"是否盘点"开关天然圈定可选范围（10-18 拍板确认）</td></tr>
+    <tr><td>盘点品范围</td><td>单选：<b>全部原料</b> 或 <b>勾选原料</b>（弹窗多选：分类树筛选＋名称/编码模糊搜索＋已选计数）。候选范围＝<br><code>是否盘点 is_inventory='是'</code>——即原料条码库"是否盘点"开关天然圈定可选范围（10-18 拍板确认）<br>原料状态是否启用，不影响纳入盘点范围。</td></tr>
     <tr><td>门店范围</td><td>单选：<b>全部门店</b>（启用 23 家按 store_code 排序）或 <b>勾选门店</b>（<b>树状分组勾选</b>：按业务类型 Café MUJI / Café&amp;Meal / MUJI Diner 三组分组，支持整组全选、组内勾选、搜索过滤，实时显示已选计数）</td></tr>
-  </table></div>
+  </tbody></table></div>
 
   <h3>5.2 任务名称自动生成规则</h3>
   <div class="tblwrap"><table class="tbl">
-    <tr><th>任务类型</th><th>生成公式</th><th>示例（2026-10 第 2 周创建，原物料）</th></tr>
+    <tbody><tr><th>任务类型</th><th>生成公式</th><th>示例（2026-10 第 2 周创建，原物料）</th></tr>
     <tr><td>月盘</td><td><code>YYMM-餐厅{盘点类型}月盘</code></td><td><code>2610-餐厅原物料月盘</code></td></tr>
     <tr><td>周盘</td><td><code>YYMMX周-餐厅{盘点类型}周盘</code></td><td><code>26102周-餐厅原物料周盘</code></td></tr>
     <tr><td>特殊盘</td><td>手动输入（如 <code>十一前全店食材安全盘</code>）</td><td>—</td></tr>
-  </table></div>
+  </tbody></table></div>
   <ul>
     <li>YYMM 取<b>盘点开始日期</b>所属年月；X＝开始日期在当月的周序（默认按 1–7 日＝第 1 周、8–14 日＝第 2 周…切分，<span class="pill ask">待确认</span>）。</li>
     <li>盘点类型文案映射：原物料/包材耗材/其他，直接嵌入名称。</li>
@@ -384,10 +382,10 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
         <span style="flex:1"></span><span class="fbtn">＋ 新建盘点任务</span><span class="fbtn">导出</span>
       </div>
       <table class="ftable">
-        <tr><th>盘点编号</th><th>任务名称</th><th>类型</th><th>起止日期</th><th>品范围</th><th>门店数</th><th>完成情况</th><th>操作</th></tr>
+        <tbody><tr><th>盘点编号</th><th>任务名称</th><th>类型</th><th>起止日期</th><th>品范围</th><th>门店数</th><th>完成情况</th><th>操作</th></tr>
         <tr><td class="mono">PD261018001</td><td>2610-餐厅原物料月盘</td><td>月盘·原物料</td><td class="mono">10-01 ~ 10-31</td><td>全部原料</td><td>26</td><td><span class="pill st-pend">待盘点 8</span> <span class="pill st-sub">已提交 3</span> <span class="pill st-aud">已审核 15</span></td><td><span class="fbtn">查看</span><span class="fbtn">修改</span><span class="fbtn">导出</span><span class="fbtn">删除</span></td></tr>
         <tr><td class="mono">PD261015003</td><td>26102周-餐厅原物料周盘</td><td>周盘·原物料</td><td class="mono">10-08 ~ 10-14</td><td>勾选 45 项</td><td>5</td><td><span class="pill st-pend">待盘点 1</span> <span class="pill st-sub">已提交 2</span> <span class="pill st-aud">已审核 2</span></td><td><span class="fbtn">查看</span><span class="fbtn">修改</span><span class="fbtn">导出</span><span class="fbtn">删除</span></td></tr>
-      </table>
+      </tbody></table>
     </div>
   </div>
   <ul>
@@ -398,11 +396,11 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
 
   <h3>5.5 修改与删除边界<span class="tag">保护已产生数据</span></h3>
   <div class="tblwrap"><table class="tbl">
-    <tr><th>任务状态</th><th>允许修改</th><th>允许删除</th></tr>
+    <tbody><tr><th>任务状态</th><th>允许修改</th><th>允许删除</th></tr>
     <tr><td>全部门店均待盘点</td><td>全部字段（范围变更同步重建 items/task_stores，重开确认提示）</td><td>✓（编号入墓碑，连带清空 items/task_stores）</td></tr>
     <tr><td>已有门店提交</td><td>仅结束日期（延期）；名称/范围锁定</td><td>需二次强确认（含已提交数据将被清除）</td></tr>
     <tr><td>已有门店审核</td><td>仅结束日期</td><td>✕ 拦截，提示"已有审核数据，不可删除"</td></tr>
-  </table></div>
+  </tbody></table></div>
 </section>
 
 <!-- ============ 06 ============ -->
@@ -412,11 +410,11 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
 
   <h3>6.1 店别数据隔离矩阵<span class="tag">复用 bind_store_code / bind_region</span></h3>
   <div class="tblwrap"><table class="tbl">
-    <tr><th>角色</th><th>数据可见范围</th><th>创建时门店选择</th><th>实现</th></tr>
+    <tbody><tr><th>角色</th><th>数据可见范围</th><th>创建时门店选择</th><th>实现</th></tr>
     <tr><td>管理员/采购料理/总部运营</td><td>全部 26 店库位</td><td>门店下拉全量可选</td><td>无附加过滤</td></tr>
     <tr><td>门店</td><td><b>仅本店</b>库位</td><td>锁定为本店（只读展示，不可改）</td><td>session <code>bind_store_code</code> → 强制 WHERE store_id=本店；后端强制，前端同时锁定</td></tr>
     <tr><td>大区管理</td><td>大区内门店库位</td><td>下拉仅大区门店</td><td>session <code>bind_region</code> → <code>WHERE stores.region=bind_region</code></td></tr>
-  </table></div>
+  </tbody></table></div>
   <div class="callout warn"><span class="t">现状依赖与降级策略</span>
     <code>stores.region</code> 当前 26 家店<b>全部为空</b>，系统也无真实大区管理账号。方案按 region 字段隔离实现；region 未维护期间，大区管理登录将看到<b>空列表并提示"所属大区未配置门店"</b>，不会误见全量数据。大区归属数据的维护（stores.region 赋值）需要单独安排（<span class="pill ask">待确认</span>）。
   </div>
@@ -490,12 +488,12 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
 
   <h3>7.3 本期覆盖范围</h3>
   <div class="tblwrap"><table class="tbl">
-    <tr><th>页面</th><th>PC</th><th>手机端</th></tr>
+    <tbody><tr><th>页面</th><th>PC</th><th>手机端</th></tr>
     <tr><td>盘点发起 · 列表</td><td>表格 ＋ 筛选行</td><td>卡片列表 ＋ 进度条 ＋ 三态徽标；新建/导出固定底部操作区</td></tr>
     <tr><td>盘点发起 · 创建/编辑弹窗</td><td>模态弹窗</td><td>全屏化；原料/门店勾选器全屏多选，已选计数常显</td></tr>
     <tr><td>库位管理 · 列表</td><td>表格</td><td>单列卡片；悬浮"＋"大按钮（门店高频）</td></tr>
     <tr><td>库位管理 · 创建弹窗</td><td>模态弹窗</td><td>全屏化；门店字段锁定为只读徽章（门店角色）</td></tr>
-  </table></div>
+  </tbody></table></div>
 </section>
 
 <!-- ============ 08 ============ -->
@@ -522,7 +520,7 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
 <section id="s9">
   <h2><span class="no">09</span>实施清单</h2>
   <div class="tblwrap"><table class="tbl">
-    <tr><th style="width:240px">文件</th><th>变更</th></tr>
+    <tbody><tr><th style="width:240px">文件</th><th>变更</th></tr>
     <tr><td><code>init_db.py</code></td><td>新增 5 表（逐表独立 cursor.execute，复刻 semi 模式）</td></tr>
     <tr><td><code>modules/inventory_launch.py</code></td><td>盘点发起蓝图：页面路由 ＋ 列表(含三态计数) ＋ check_code ＋ 创建(事务：取号/快照/展开) ＋ 修改 ＋ 删除(墓碑) ＋ 详情 ＋ 导出，约 8 接口</td></tr>
     <tr><td><code>modules/inventory_location.py</code></td><td>库位蓝图：页面路由 ＋ 列表(店别隔离) ＋ 创建(取号/防重) ＋ 修改 ＋ 删除(墓碑) ＋ 状态切换 ＋ 导出，约 7 接口</td></tr>
@@ -531,7 +529,7 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
     <tr><td><code>modules/system_mgmt.py</code></td><td>MODULES 注册 2 模块（group='盘点管理'）</td></tr>
     <tr><td><code>app.py</code></td><td>注册 2 蓝图</td></tr>
     <tr><td><code>DB 预置</code></td><td>role_permissions 7 条（launch×3 ＋ location×5）；服务器执行，备份先行</td></tr>
-  </table></div>
+  </tbody></table></div>
   <ul>
     <li><b>验证口径</b>（按任务分级规则＝A 级）：test_client 全接口断言 ＋ 四角色可见性/隔离实测（admin 全量、store 仅本店、region 空大区提示、TP 403）＋ 编号墓碑用例（建删建不复用）＋ 手机断点抽查 ＋ 线上冒烟。</li>
     <li><b>部署</b>：commit 推 GitHub master → 服务器同步 → DB 备份 → 预置 SQL → restart p027-goods → curl 冒烟。</li>
@@ -543,7 +541,7 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
   <h2><span class="no">10</span>待确认项</h2>
   <p class="lead">以下各项均给出推荐默认，方案获批后按推荐执行，不改不影响开工。</p>
   <div class="tblwrap"><table class="tbl">
-    <tr><th style="width:60px">状态</th><th style="width:230px">事项</th><th>推荐默认</th></tr>
+    <tbody><tr><th style="width:60px">状态</th><th style="width:230px">事项</th><th>推荐默认</th></tr>
     <tr><td><span class="pill fixed">已定 10-18</span></td><td>盘点任务编号格式</td><td><code>PD+YYMMDD+3位流水</code>（PD261018001）</td></tr>
     <tr><td><span class="pill fixed">已定 10-18</span></td><td>库位编号分隔符</td><td><code>店编-001</code>（500715-001）</td></tr>
     <tr><td><span class="pill fixed">已定 10-18</span></td><td>周盘"X周"切分规则</td><td>按 1–7 日＝第 1 周自然切分（26102周）</td></tr>
@@ -552,7 +550,7 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
     <tr><td><span class="pill fixed">已定 10-18</span></td><td>门店范围树状勾选</td><td>按业务类型三组树状分组（Café MUJI / Café&amp;Meal / MUJI Diner），整组全选＋搜索</td></tr>
     <tr><td><span class="pill ask">待确认</span></td><td>大区管理隔离数据</td><td>按 stores.region 隔离实现；region 全空期间大区管理见空列表提示，26 店大区归属数据维护另行安排</td></tr>
     <tr><td><span class="pill ask">待确认</span></td><td>库位"停用"操作</td><td>预留 status 字段＋启停切换（拆除/装修场景）</td></tr>
-  </table></div>
+  </tbody></table></div>
 </section>
 
 <footer style="padding:36px 0 48px;color:var(--ink-2);font-size:.85em">
@@ -574,5 +572,6 @@ CREATE INDEX idx_iuc ON inventory_used_codes(scope, code);</pre>
   }catch(e){}
 })();
 </script>
-</body>
-</html>
+
+
+</body></html>

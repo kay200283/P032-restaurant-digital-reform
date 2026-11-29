@@ -12,6 +12,32 @@ topic_report_bp = Blueprint('topic_report', __name__, url_prefix='/work-mgmt/top
 
 TEMPLATES_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'templates')
 
+# 课题报告移动端自适应：注入统一小屏样式（仅 @media 小屏生效，电脑版渲染完全不受影响）
+_RPT_MOBILE_CSS = (
+    '<style id="_rpt_mobile_css">'
+    '@media screen and (max-width:760px){'
+    'html{-webkit-text-size-adjust:100%}'
+    'body{margin:0!important;max-width:100vw!important;overflow-x:hidden!important}'
+    'body *{max-width:100%!important}'
+    'body main,[id="doc"]{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}'
+    'body img,body video,body iframe{height:auto!important}'
+    'body table{display:block!important;max-width:100%!important;overflow-x:auto!important;-webkit-overflow-scrolling:touch}'
+    'body pre{white-space:pre-wrap!important;word-break:break-word!important}'
+    'body [style*="display:grid"]{grid-template-columns:1fr!important}'
+    'body [style*="display:flex"]{flex-wrap:wrap!important}'
+    'body [id="_rpt_toolbar"]{top:auto!important;bottom:8px!important;right:8px!important;left:auto!important;flex-wrap:wrap!important;max-width:calc(100vw - 16px)!important}'
+    '}'
+    '</style>'
+)
+
+def _with_mobile(html):
+    """在报告 HTML 的 </head> 前注入移动端样式；无 </head> 时前置。"""
+    if '_rpt_mobile_css' in html:
+        return html
+    if '</head>' in html:
+        return html.replace('</head>', _RPT_MOBILE_CSS + '</head>', 1)
+    return _RPT_MOBILE_CSS + html
+
 
 def _ensure_topic_reports_table():
     """确保topic_reports表存在"""
@@ -78,7 +104,7 @@ def view_topic_report(topic_id):
     has_own_edit = ('id="toolbar"' in tpl_html or 'id="edit-toolbar"' in tpl_html
                     or 'id="_rpt_toolbar"' in tpl_html or 'tinymce' in tpl_html.lower())
     if has_own_edit or not _is_admin():
-        return tpl_html
+        return _with_mobile(tpl_html)
 
     # 管理员：注入轻量编辑工具栏（contenteditable 就地编辑，保存写回模板文件）
     _tid = str(topic_id)
@@ -100,7 +126,7 @@ def view_topic_report(topic_id):
     tpl_html = _re.sub(r'<script>var _rptEditing=.*?</script>', '', tpl_html, flags=_re.DOTALL)
     if '</body>' in tpl_html:
         tpl_html = tpl_html.replace('</body>', toolbar + '</body>')
-    return tpl_html
+    return _with_mobile(tpl_html)
 
 
 @topic_report_bp.route('/<int:topic_id>/save', methods=['POST'])
@@ -127,6 +153,7 @@ def save_topic_report(topic_id):
     import re as _re
     _cleaned = data['html']
     # 剥离运行时注入，防止写回模板
+    _cleaned = _re.sub(r'<style id="_rpt_mobile_css">.*?</style>', '', _cleaned, flags=_re.DOTALL)
     _cleaned = _re.sub(r'<div[^>]*id="_rpt_toolbar"[^>]*>.*?</div>', '', _cleaned, flags=_re.DOTALL | _re.IGNORECASE)
     _cleaned = _re.sub(r'<script>var _rptEditing=.*?</script>', '', _cleaned, flags=_re.DOTALL)
     _cleaned = _re.sub(r'\s*contenteditable="true"', '', _cleaned, flags=_re.IGNORECASE)

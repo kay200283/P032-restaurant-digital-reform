@@ -3,7 +3,7 @@
 """P032 系统问题管理模块"""
 
 import os, uuid
-from flask import Blueprint, render_template, request, jsonify, session
+from flask import Blueprint, render_template, request, jsonify, session, send_file
 from datetime import datetime, timedelta, date as _date
 from init_db import get_db
 import json
@@ -316,15 +316,65 @@ def api_issues_upload():
 @issues_bp.route('/api/issues/export', methods=['GET'])
 @login_required
 def api_issues_export():
+    """导出全部问题清单（Excel）"""
     conn = get_db()
-    rows = conn.execute('''SELECT id, title, detail, case_type, reporter, found_date, location,
-        is_common, priority, status, resolve_date, solution, impact, assignee, days_open
-        FROM issues ORDER BY id ASC''').fetchall()
+    rows = conn.execute("""SELECT id, title, detail, case_type, priority, status, assignee,
+        found_date, days_open, expected_resolve_date, resolve_date, solution,
+        assessed_at, improving_at, created_at
+        FROM issues ORDER BY id ASC""").fetchall()
     conn.close()
+
+    def _s(v, n=16):
+        v = (v or '')[:n]
+        return v if v else '—'
+
     data = []
     for r in rows:
         d = dict(r)
-        d['issue_id'] = 'ISS-{:06d}'.format(d['id'])
-        d['is_common'] = '是' if d['is_common'] else '否'
-        data.append(d)
-    return jsonify({'success': True, 'data': data})
+        days = d.get('days_open') or 0
+        if d['status'] not in ('已解决', '已关闭'):
+            days = _calc_days_open(d.get('found_date'), d.get('resolve_date'), d['status'])
+        last_label = '非问题' if d['status'] == '非问题' else '解决'
+        flow = '创建 {} → 评估 {} → 改善 {} → {} {}'.format(
+            _s(d.get('created_at')), _s(d.get('assessed_at')), _s(d.get('improving_at')),
+            last_label, _s(d.get('resolve_date')))
+        data.append([
+            'ISS-{:06d}'.format(d['id']),
+            d.get('priority') or '',
+            d.get('status') or '',
+            d.get('title') or '',
+            d.get('case_type') or '',
+            d.get('assignee') or '',
+            (d.get('found_date') or '')[:10],
+            days,
+            (d.get('expected_resolve_date') or '')[:10],
+            (d.get('resolve_date') or '')[:10],
+            flow,
+            d.get('detail') or '',
+            d.get('solution') or '',
+        ])
+
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Alignment
+    wb = Workbook(); ws = wb.active
+    headers = ['ID', '优先级', '状态', '标题', '类型', '跟进人', '发现日期', '天数', '计划解决', '实际解决', '流转', '详细描述', '解决方案']
+    ws.append(headers)
+    for row in data:
+        ws.append(row)
+    header_font = Font(bold=True, color='FFFFFF', size=10)
+    header_fill = PatternFill(start_color='2D4A3E', end_color='2D4A3E', fill_type='solid')
+    for cell in ws[1]:
+        cell.font = header_font; cell.fill = header_fill
+    widths = [12, 8, 9, 30, 13, 10, 11, 7, 11, 11, 55, 46, 46]
+    for i, w in enumerate(widths, start=1):
+        ws.column_dimensions[chr(64 + i)].width = w
+    wrap = Alignment(wrap_text=True, vertical='top')
+    for row in ws.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = wrap
+    ws.freeze_panes = 'A2'
+    import tempfile
+    tmp = tempfile.NamedTemporaryFile(suffix='.xlsx', delete=False)
+    wb.save(tmp.name); tmp.close()
+    filename = '系统问题清单_{}.xlsx'.format(datetime.now().strftime('%Y%m%d_%H%M'))
+    return send_file(tmp.name, as_attachment=True, download_name=filename, mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')

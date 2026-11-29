@@ -181,6 +181,7 @@
     <select id="fAssignee"><option value="">全部跟进人</option></select>
     <input type="text" id="fSearch" placeholder="搜索标题...">
     <button class="btn-toggle" id="btnHideResolved" onclick="toggleResolved()" title="屏蔽/显示已解决"><i class="fa-solid fa-eye"></i> 屏蔽已解决</button>
+    <button class="btn-toggle" onclick="exportIssues()" title="导出全部问题清单"><i class="fa-solid fa-file-excel"></i> 导出</button>
     <button class="btn-new" onclick="openCreate()"><i class="fa-solid fa-plus"></i> 新建问题</button>
   </div>
 
@@ -228,7 +229,7 @@
       </div>
     </div>
     <div class="wizard-step" id="wizStep3">
-      <p><strong>3/3：</strong>对店铺销售/利润的影响程度？</p>
+      <p><strong>3/3：</strong>对店铺销售/利润/经营风险的影响程度？</p>
       <div class="wizard-choices">
         <button onclick="wizAnswer(3,'severe')"><i class="fa-solid fa-arrow-down" style="color:#F56C6C"></i> 严重影响</button>
         <button onclick="wizAnswer(3,'moderate')"><i class="fa-solid fa-arrow-right" style="color:#E6A23C"></i> 有一定影响</button>
@@ -270,6 +271,7 @@
 
 <script>
 var API='/issues/api';
+function exportIssues(){window.location.href=API+'/issues/export';}
 var _all=[];
 var _wizResult=null;
 var _attachments=[];
