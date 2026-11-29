@@ -315,22 +315,28 @@ function toggleHideDone(){
     btn.style.background = '#fff';
     btn.style.color = '#2D4A3E';
   }
-  loadList();
+  if(_cache){ renderList(); loadList(); } else { loadList(); }
 }
 
+var _cache=null;
 async function loadList(){
   var ex = document.getElementById('filterExecutor').value;
   var st = document.getElementById('filterStatus').value;
-  var q = document.getElementById('filterSearch').value.trim().toLowerCase();
   var url = API+'/tasks';
   var params = [];
   if(ex) params.push('executor='+ex);
   if(st) params.push('status='+st);
   if(params.length) url += '?'+params.join('&');
-  var res = await fetch(url);
-  var d = await res.json();
-  if(!d.success){ document.getElementById('taskBody').innerHTML=''; return; }
-  var list = d.data || [];
+  try{
+    var res = await fetch(url);
+    var d = await res.json();
+    if(d.success){ _cache = d.data || []; }
+  }catch(e){ /* 网络差时保留旧缓存渲染 */ }
+  renderList();
+}
+function renderList(){
+  var q = document.getElementById('filterSearch').value.trim().toLowerCase();
+  var list = _cache || [];
   if(q) list = list.filter(function(t){ return (t.title||'').toLowerCase().indexOf(q)>=0 || (t.description||'').toLowerCase().indexOf(q)>=0; });
   if(_hideDone) list = list.filter(function(t){return t.status!=='completed';});
   var html = '';
