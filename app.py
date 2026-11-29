@@ -3,13 +3,14 @@
 """Flask - P032 Restaurant Digital Reform"""
 
 from flask import Flask, render_template, jsonify, request, session, redirect, url_for, send_from_directory
-import os, logging, traceback
+import os, logging, traceback, hashlib
 from datetime import datetime, timedelta
 
 from init_db import init_database
 init_database()
 
 app = Flask(__name__)
+app.json.ensure_ascii = False  # JSON 中文直出UTF-8, 响应体缩小(11-29 kay 提速)
 app.config['TEMPLATES_AUTO_RELOAD'] = True
 # secret_key 文件化(2026-11-13 安全整改): instance_secret.key 权限600, 首次启动自动生成
 _secret_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'instance_secret.key')
@@ -58,11 +59,28 @@ def global_auth_gate():
     return redirect('/login')
 
 @app.after_request
+def _etag_conditional(resp):
+    # ETag/304: GET+200响应按内容hash打版本指纹,数据未变时浏览器条件请求命中304零传输;
+    # 实时性=服务器每次请求实时比对当前内容,任何变更hash即变,其他端立即拿到新数据(11-29 kay 性能优化)
+    try:
+        if (request.method == 'GET' and resp.status_code == 200
+                and not resp.direct_passthrough
+                and not request.path.startswith('/static/')
+                and not request.path.startswith('/uploads/')
+                and 'no-store' not in resp.headers.get('Cache-Control', '')):
+            resp.headers['Cache-Control'] = 'no-cache'
+            resp.set_etag(hashlib.md5(resp.get_data()).hexdigest())
+            resp.make_conditional(request.environ)
+    except Exception:
+        pass
+    return resp
+
+@app.after_request
 def log_request(resp):
     user = session.get('user', 'anonymous')
     app_logger.info(f'{request.method} {request.path} -> {resp.status_code} [user={user}]')
     if resp.content_type and 'text/html' in resp.content_type:
-        resp.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        resp.headers['Cache-Control'] = 'no-cache, must-revalidate'
         resp.headers['Pragma'] = 'no-cache'
         resp.headers['Expires'] = '0'
     return resp
