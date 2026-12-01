@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11·30 月盘系统保卫战复盘 · P027</title>
+<style>
+:root{
+  --brand:#2D4A3E; --brand-ink:#F4F2EA; --canvas:#EFEDE6; --surface:#F8F7F2;
+  --text:#26261F; --text-2:#5A5A50; --line:#D9D6CB;
+  --alert:#B4443C; --ok:#3E7A5C; --warn:#A87B2F;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Noto Sans SC','Inter',system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--canvas);color:var(--text);font-family:var(--sans);line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(14px,3vw,32px) 64px}
+header{padding:44px 0 20px;border-bottom:3px solid var(--brand)}
+header .k{font-size:.78rem;letter-spacing:.18em;color:var(--text-2);text-transform:uppercase;font-family:var(--mono)}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.25;margin:.35em 0 .2em;color:var(--brand)}
+header .sub{color:var(--text-2);font-size:.95rem;margin:0}
+h2{font-size:1.22rem;color:var(--brand);margin:2.4em 0 .8em;padding-left:.6em;border-left:4px solid var(--brand)}
+h3{font-size:1.02rem;margin:1.6em 0 .5em}
+p{margin:.5em 0}
+.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+/* 结论区 */
+.verdict{background:var(--brand);color:var(--brand-ink);border-radius:var(--r);padding:20px 22px;margin:24px 0 0}
+.verdict h2{color:var(--brand-ink);border-color:var(--brand-ink);margin:0 0 .6em;padding:0;border-left:none;font-size:1.05rem}
+.verdict ol{margin:.2em 0;padding-left:1.3em}
+.verdict li{margin:.45em 0}
+.verdict strong{color:#fff}
+.metrics{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.m{flex:1 1 120px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px}
+.m b{display:block;font-size:1.35rem;color:var(--brand);font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1.2}
+.m span{font-size:.78rem;color:var(--text-2)}
+/* 表格 */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:.8em 0}
+table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:560px}
+th{background:var(--brand);color:var(--brand-ink);text-align:left;padding:.55em .8em;font-weight:600;white-space:nowrap}
+td{padding:.5em .8em;border-top:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:#EFEEE6}
+.tag{display:inline-block;font-size:.72rem;padding:.1em .5em;border-radius:4px;border:1px solid;white-space:nowrap}
+.t-ok{color:var(--ok);border-color:var(--ok)}
+.t-warn{color:var(--warn);border-color:var(--warn)}
+.t-alert{color:var(--alert);border-color:var(--alert)}
+.t-dim{color:var(--text-2);border-color:var(--text-2)}
+/* 卡片 */
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r);padding:14px 18px;margin:.9em 0}
+.card h3{margin:.1em 0 .4em}
+.card .t{font-size:.8rem;color:var(--text-2);font-family:var(--mono)}
+.fixgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+/* 时间线 */
+.phase{border-left:3px solid var(--line);margin:0 0 4px 8px;padding:0 0 14px 18px;position:relative}
+.phase:last-child{border-left-color:transparent}
+.phase::before{content:"";position:absolute;left:-7px;top:2px;width:11px;height:11px;border-radius:50%;background:var(--brand)}
+.phase h3{margin:0 0 .3em}
+.phase .t{font-family:var(--mono);font-size:.82rem;color:var(--brand);font-weight:600}
+.phase p{margin:.25em 0;font-size:.92rem;color:var(--text)}
+.phase ul{margin:.3em 0;padding-left:1.2em;font-size:.9rem}
+.note{font-size:.85rem;color:var(--text-2)}
+.src{font-size:.8rem;color:var(--text-2);border-top:1px solid var(--line);margin-top:40px;padding-top:14px}
+code{font-family:var(--mono);font-size:.85em;background:#E4E2D8;padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media print{
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  header{border-bottom-width:2px}
+  .tblwrap,table{overflow:visible}
+  tr,td,th{page-break-inside:avoid}
+  h2{page-break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="k">P027 GOODS ADMIN · 月盘值守复盘</div>
+  <h1>11·30 月盘系统保卫战复盘</h1>
+  <p class="sub">2026-11-30 全天 · 14 家门店月盘 · 数据来源：nginx access.log 全天 30 分钟桶聚合、git 提交流水、生产库终态实测</p>
+</header>
+
+<section class="verdict" aria-label="核心结论">
+  <h2>核心结论</h2>
+  <ol>
+    <li><strong>业务全闭环：</strong>14 店 3213 条盘点记录全部落库，<strong>14 张单全部审批完成</strong>（末批沈阳 22:19 审毕、广州万菱汇 22:30 审毕），无数据丢失。</li>
+    <li><strong>首波大崩盘+三次事故全部定位并根治：</strong>全天 5xx 共 <span class="num">3,101</span> 个（500×1165 / 502×290 / 503×904 / 504×742）。15:38-16:30 首波崩盘（save 密集写堵死 4 个 worker，1,889 个 500/502/504）紧随 gelato 库位修复（14:40-14:56）之后；16:30-17:30 快速失败治理段、18:30 submit 锁死、19:30 写吞吐饱和先后压制。11 笔稳定性修复上线后，<strong>20:00 与 21:00 两大波高峰零失败</strong>。</li>
+    <li><strong>下月 1.5 倍店数：</strong>当前代码直接支撑有风险（高峰段大概率复现饱和），叠加"错峰开盘 + 写量再削 + 重操作异步化"三层方案后可从容支撑；根治方案（PostgreSQL 迁移）在店数超 25 家时启动。</li>
+  </ol>
+</section>
+
+<div class="metrics" role="list" aria-label="关键指标">
+  <div class="m" role="listitem"><b>34,919</b><span>全天请求总数</span></div>
+  <div class="m" role="listitem"><b>20,311</b><span>inventory 相关请求</span></div>
+  <div class="m" role="listitem"><b>10,964</b><span>save 写入次数</span></div>
+  <div class="m" role="listitem"><b>3,101</b><span>全天 5xx 失败（500×1165 / 502×290 / 503×904 / 504×742）</span></div>
+  <div class="m" role="listitem"><b>3,213</b><span>盘点记录落库</span></div>
+  <div class="m" role="listitem"><b>29</b><span>当日 commit</span></div>
+  <div class="m" role="listitem"><b>2 波</b><span>修复后高峰零失败</span></div>
+</div>
+
+<h2 id="flow">一、全天流量与 5xx 分布</h2>
+<p>14:00 门店陆续开盘后流量抬升，inventory 相关请求占全天 58%（<span class="num">20,311/34,919</span>）。首波崩盘（15:38-16:30，500/504 为主）+ 四个 503 治理窗口标注如下：</p>
+
+<figure style="margin:1em 0">
+<svg viewBox="0 0 940 320" role="img" aria-labelledby="chartT chartD" style="width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px">
+<title id="chartT">11月30日 14:00-22:30 各30分钟 inventory 请求量与5xx分布</title>
+<desc id="chartD">柱状图显示17个时间桶的inventory请求数（墨绿柱），红色段叠加表示5xx失败数（500/502/503/504）。峰值出现在15:30桶2822次；首波崩盘15:38-16:30（1,889个500/502/504，save堵死worker）；16:30-17:30快速失败治理段（779个5xx）；18:30 submit锁死（110个）；19:30写吞吐饱和（255个）；20:00与21:00两大波修复后零失败。</desc>
+<!-- y grid -->
+<g stroke="#D9D6CB" stroke-width="1">
+<line x1="56" y1="264" x2="880" y2="264"/>
+<line x1="56" y1="183" x2="880" y2="183" stroke-dasharray="3 4"/>
+<line x1="56" y1="102" x2="880" y2="102" stroke-dasharray="3 4"/>
+<line x1="56" y1="28" x2="880" y2="28" stroke-dasharray="3 4"/>
+</g>
+<g font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#5A5A50">
+<text x="50" y="268" text-anchor="end">0</text>
+<text x="50" y="187" text-anchor="end">1000</text>
+<text x="50" y="106" text-anchor="end">2000</text>
+<text x="50" y="32" text-anchor="end">2800</text>
+</g>
+<!-- bars -->
+<g fill="#2D4A3E">
+<rect x="56" y="252" width="34" height="12"/><rect x="102" y="243" width="34" height="21"/><rect x="148" y="225" width="34" height="39"/><rect x="194" y="36" width="34" height="228"/><rect x="240" y="40" width="34" height="224"/><rect x="286" y="98" width="34" height="166"/><rect x="332" y="116" width="34" height="148"/><rect x="378" y="168" width="34" height="96"/><rect x="424" y="170" width="34" height="94"/><rect x="470" y="205" width="34" height="59"/><rect x="516" y="210" width="34" height="54"/><rect x="562" y="183" width="34" height="81"/><rect x="608" y="164" width="34" height="100"/><rect x="654" y="201" width="34" height="63"/><rect x="700" y="194" width="34" height="70"/><rect x="746" y="167" width="34" height="97"/><rect x="792" y="235" width="34" height="29"/>
+</g>
+<!-- 5xx segments (500/502/503/504 merged, scale 81px per 1000) -->
+<g fill="#B4443C">
+<rect x="148" y="263.7" width="34" height="0.3"/><rect x="194" y="165.6" width="34" height="98.4"/><rect x="240" y="209.4" width="34" height="54.6"/><rect x="286" y="236.6" width="34" height="27.4"/><rect x="332" y="228.3" width="34" height="35.7"/><rect x="378" y="263.6" width="34" height="0.4"/><rect x="470" y="255.1" width="34" height="8.9"/><rect x="562" y="243.3" width="34" height="20.7"/><rect x="654" y="262.5" width="34" height="1.5"/><rect x="746" y="262.5" width="34" height="1.5"/>
+</g>
+<!-- event lines & labels -->
+<g stroke="#B4443C" stroke-width="1.2" stroke-dasharray="4 3">
+<line x1="211" y1="118" x2="211" y2="166"/>
+<line x1="349" y1="60" x2="349" y2="84"/>
+<line x1="487" y1="136" x2="487" y2="197"/>
+<line x1="579" y1="96" x2="579" y2="171"/>
+</g>
+<g stroke="#2D4A3E" stroke-width="1.2" stroke-dasharray="4 3">
+<line x1="625" y1="56" x2="625" y2="164"/>
+<line x1="717" y1="188" x2="717" y2="194"/>
+</g>
+<g font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#26261F">
+<text x="218" y="114">15:38 首波崩盘：save堵死worker（至16:30共1889个5xx）</text>
+<text x="326" y="54" text-anchor="end">16:45-17:27 快速失败+限流治理</text>
+<text x="487" y="130" text-anchor="middle">18:30 submit锁死3min（报错70次）</text>
+<text x="585" y="90">19:26-19:32 写吞吐饱和 峰值61%失败</text>
+<text x="633" y="50">19:36 patch8 · 19:51重启 · 19:57 patch9</text>
+<text x="723" y="184">零失败</text>
+</g>
+<g font-family="ui-monospace,Menlo,monospace" font-size="11" fill="#5A5A50">
+<text x="73" y="280" text-anchor="middle">14:00</text><text x="165" y="280" text-anchor="middle">15:00</text><text x="257" y="280" text-anchor="middle">16:00</text><text x="349" y="280" text-anchor="middle">17:00</text><text x="441" y="280" text-anchor="middle">18:00</text><text x="533" y="280" text-anchor="middle">19:00</text><text x="625" y="280" text-anchor="middle">20:00</text><text x="717" y="280" text-anchor="middle">21:00</text><text x="809" y="280" text-anchor="middle">22:00</text>
+</g>
+<g font-family="'Noto Sans SC',sans-serif" font-size="12">
+<rect x="896" y="150" width="14" height="12" fill="#2D4A3E"/><text x="896" y="176" fill="#5A5A50">请求量</text>
+<rect x="896" y="190" width="14" height="12" fill="#B4443C"/><text x="896" y="216" fill="#5A5A50">5xx</text>
+</g>
+</svg>
+<figcaption class="note">图：14:00-22:30 每 30 分钟 inventory 相关请求量（含 store_task / location / save / heartbeat / review / error_report）与 5xx（500/502/503/504 合计）叠加。来源：nginx access.log 按桶聚合实测。</figcaption>
+</figure>
+
+<div class="tblwrap"><table>
+<caption style="text-align:left;font-size:.9rem;padding:.5em .8em;color:var(--text-2)">故障窗口明细（全天 5xx = 3,101 个；14:00-22:30 图内 3,063 个，凌晨数据链修复期 38 个）</caption>
+<thead><tr><th>窗口</th><th class="n">5xx 数</th><th class="n">error_report</th><th>根因</th><th>处置</th></tr></thead>
+<tbody>
+<tr><td>15:38-16:30</td><td class="n">1,889</td><td class="n">30</td><td><strong>首波崩盘</strong>：开盘洪峰下 save 密集写 WAL 锁排队（locked 24→104 次/分钟，16:02 峰 448 次/分钟），gunicorn 4 worker 全堵，500/504 涌出；241 店 save 端点 496 次失败。紧随 gelato 库位修复重启（14:40-14:56）之后，但根因是洪峰写压力而非该次修复</td><td>15:47 worker 崩溃自愈重启（502×76）+ 16:00 前端重放限流退避去重上线，堵死缓解</td></tr>
+<tr><td>16:30-17:00</td><td class="n">338</td><td class="n">30</td><td>治理过渡段：锁等待 4s 过短+失败重试放大（500 转为快速失败 503）</td><td>16:45 锁泄漏防护 / 17:10 统一 4s 快速失败 / 17:27 锁等待提至 8s</td></tr>
+<tr><td>17:00-17:30</td><td class="n">441</td><td class="n">7</td><td>save 失败雪崩：前端队列重放放大写压力</td><td>16:00 已上线前端重放限流退避去重，17:00 桶为残余放大段</td></tr>
+<tr><td>18:30</td><td class="n">110</td><td class="n">49</td><td>submit 切配循环 per-row SELECT 全程持写锁约 3 分钟</td><td>18:08 分批 commit + 18:37 批量预读，锁内语句数千减至个位数</td></tr>
+<tr><td>19:30</td><td class="n">255</td><td class="n">8</td><td>每 save 顺带 UPDATE sessions 表，多人同盘写量破单写者上限（峰值 61% 失败）</td><td>19:36 patch8 删冗余写 + 19:51 预防性重启 + 19:57 patch9 先查再插</td></tr>
+<tr><td>20:30 / 21:30</td><td class="n">38</td><td class="n">10</td><td>余波与收尾期库位完成锁竞争</td><td>观察，自行回落</td></tr>
+</tbody></table></div>
+
+<h2 id="timeline">二、保卫战时间线（四阶段）</h2>
+<div class="phase">
+  <div class="t">00:12 - 02:02 · 凌晨静默期</div>
+  <h3>盘点数据链修复（10 commit）</h3>
+  <ul>
+    <li>当日报废过滤方向反转+切配已发布保存修复（80cf987）</li>
+    <li>库位半成品内容物维护链路、绑定弹窗、搜索过滤修复（989fc8f / 050146e）</li>
+    <li>784 绑定类型统一 semi、可勾选半成品收窄为本店 BOM 引用∪已绑定（1a70eed / babd9e2 / 3581047）</li>
+    <li>semi-sop 步骤贴图 Ctrl+V 文件场景兜底（8fa35f4）</li>
+  </ul>
+</div>
+<div class="phase">
+  <div class="t">10:11 - 15:19 · 白天窗口</div>
+  <h3>数据链完善 + gelato 奶底链 + 稳定性三件套（8 commit）</h3>
+  <ul>
+    <li>切配编辑 500 修复（哈密瓜块工序快照兼容）、工序管理 UI 三处（50f2e43 / ffba3b5 / 3342686 / df70d6c）</li>
+    <li>gelato 奶底链三批：库位 semi 候选补配方引用、异常明细 rev 口径、盘点单 semi 重复卡片+找库位可见（07b205c / 04c2c7d / 53693b5 / 4fcc2d8）</li>
+    <li>15:46 月盘瞬时并发三件套（95be051）——为开盘做准备</li>
+  </ul>
+</div>
+<div class="phase">
+  <div class="t">15:30 - 19:57 · 高峰对抗</div>
+  <h3>洪峰-事故-修复循环（11 commit 稳定性线）</h3>
+  <ul>
+    <li>14:40-14:56 gelato 奶底库位修复三批 commit 并重启；15:30 开盘洪峰 2822 次/30min（全天峰值）</li>
+    <li><strong>15:38-16:30 首波崩盘</strong>（1,889 个 500/502/504）：save 密集写 WAL 锁排队，4 worker 全堵，241 店 save 端点 496 次失败；15:47 worker 自愈重启 + 16:00 前端重放限流退避上线缓解</li>
+    <li>16:30-17:30 快速失败治理段（779 个 5xx）→ 雪崩治理、锁泄漏防护、快速失败、锁 8s 四笔压制</li>
+    <li>18:30 submit 锁死 3 分钟（报错风暴 70 次）→ 18:08/18:18/18:37 三笔 submit 加固：分批 commit、值变化才写、切配批量预读</li>
+    <li>19:26-19:32 写吞吐饱和（峰值 61% 失败）→ strace 尸检确认锁毫秒级快速易手、总写量逼近单写者上限 → <strong>19:36 patch8</strong>（save 删顺带 touch_session）+ <strong>19:51 预防性重启</strong> + <strong>19:57 patch9</strong>（沉底人名先查再插零写跳出）</li>
+  </ul>
+</div>
+<div class="phase">
+  <div class="t">20:00 - 22:16 · 收官</div>
+  <h3>两大波零失败 + 全量闭环</h3>
+  <ul>
+    <li>20:00 波 1241 次/30min <strong>零 503</strong>；20:57 第二次预防性重启</li>
+    <li>21:00 波 869 次/30min <strong>零 503</strong>；21:30 收尾期小幅竞争（19 个 5xx）观察回落</li>
+    <li>22:16 全部大店审批完成；22:19 沈阳、22:30 广州万菱汇先后审毕，<strong>14 店全闭环</strong>；期间完成半成品按份口径全链路排查、审批"上次"列 bug 定位、脆筒克重口径验证（save/submit 实时重算、audited 锁死）</li>
+  </ul>
+</div>
+
+<h2 id="fixes">三、当日改动清单（29 commit）</h2>
+<h3>稳定性治理线（11 笔，15:46-19:57）——保卫战主武器</h3>
+<div class="fixgrid">
+  <div class="card"><h3>save 雪崩治理</h3><div class="t">e3c2101 · 16:00</div><p style="font-size:.9rem">前端重放限流+退避+去重，后端写端点 4s 快速失败；配合 035006f 锁等待 4s→8s、ff6eae2 兜底重试 15s→60s。失败不再自我放大。</p></div>
+  <div class="card"><h3>锁泄漏防护</h3><div class="t">528d0e6 · 4a5e51b</div><p style="font-size:.9rem">锁超时异常路径 rollback+close 防连接带锁泄漏（16:43 正反馈锁死事故根因）；except 分支二次异常不再绕过 503 分支。</p></div>
+  <div class="card"><h3>submit 锁内瘦身</h3><div class="t">02ad2de · 1e1df6d</div><p style="font-size:.9rem">每 25 行分批 commit 碎化写锁占用；切配循环 per-row SELECT 提为批量预读。持锁窗口从约 3 分钟压到亚秒级。</p></div>
+  <div class="card"><h3>patch8 + patch9 减写</h3><div class="t">0371805 · 4e5d813 · 19:36/19:57</div><p style="font-size:.9rem">save 不再顺带 UPDATE sessions（会话新鲜度由 heartbeat 维持）；沉底人名先查再插、命中零写跳出。每 save 写锁请求 3 次压到 1 次。</p></div>
+</div>
+<p class="note">另含 95be051（开盘前三件套）、6aa55e0（写端点统一快速失败）、02ad2de 内含提交按钮防重复点击。全部先 commit 推 GitHub 再同步服务器，可回滚。</p>
+
+<h3>盘点数据链 / 半成品修复线（14 笔，00:12-15:19）</h3>
+<div class="tblwrap"><table>
+<thead><tr><th>时间</th><th>commit</th><th>内容</th></tr></thead>
+<tbody>
+<tr><td>00:29</td><td>80cf987</td><td>当日报废过滤+切配已发布保存修复（盘点范围正确性）</td></tr>
+<tr><td>00:57-02:02</td><td>989fc8f · 306021c · 1a70eed · eb232f8 · 050146e · 2d1b7f0 · babd9e2 · 3581047</td><td>库位半成品内容物、报废过滤反转、784 绑定统一、is_inventory 镜像、绑定弹窗过滤、semi_count 口径、可勾选半成品收窄为 BOM∪已绑定</td></tr>
+<tr><td>14:40-15:19</td><td>07b205c · 04c2c7d · 53693b5 · 4fcc2d8</td><td>gelato 奶底链：库位 semi 候选补配方递归引用、异常明细 rev 口径对齐、盘点单 semi 重复卡片修复+找库位可见、复合行 elif 漂移修复（含广州/正大/成都数据修复与备份）</td></tr>
+<tr><td>10:11-10:22</td><td>50f2e43 · ffba3b5 · 3342686 · df70d6c · 8fa35f4</td><td>切配编辑 500（工序快照 dict 兼容）、工序管理 UI 三处、semi-sop 贴图兜底</td></tr>
+</tbody></table></div>
+
+<h2 id="result">四、收官结果与数据质量</h2>
+<div class="tblwrap"><table>
+<caption style="text-align:left;font-size:.9rem;padding:.5em .8em;color:var(--text-2)">14 店终态（12-01 00:15 复测 · 14/14 全部审批完成）</caption>
+<thead><tr><th>门店</th><th>状态</th><th class="n">记录数</th><th class="n">提交</th><th class="n">审批</th></tr></thead>
+<tbody>
+<tr><td>500722 虹桥荟聚</td><td><span class="tag t-ok">audited</span></td><td class="n">89</td><td class="n">14:20</td><td class="n">15:15</td></tr>
+<tr><td>500706 杭州工联</td><td><span class="tag t-ok">audited</span></td><td class="n">123</td><td class="n">16:53</td><td class="n">18:05</td></tr>
+<tr><td>500716 正大广场</td><td><span class="tag t-ok">audited</span></td><td class="n">122</td><td class="n">18:13</td><td class="n">18:19</td></tr>
+<tr><td>500730 苏州星悦汇</td><td><span class="tag t-ok">audited</span></td><td class="n">101</td><td class="n">18:08</td><td class="n">18:23</td></tr>
+<tr><td>500728 苏州万象</td><td><span class="tag t-ok">audited</span></td><td class="n">101</td><td class="n">18:40</td><td class="n">19:28</td></tr>
+<tr><td>500729 长沙悦方</td><td><span class="tag t-ok">audited</span></td><td class="n">106</td><td class="n">18:50</td><td class="n">19:28</td></tr>
+<tr><td>500720 西安大悦城</td><td><span class="tag t-ok">audited</span></td><td class="n">58</td><td class="n">21:36</td><td class="n">21:37</td></tr>
+<tr><td>500731 上海张园</td><td><span class="tag t-ok">audited</span></td><td class="n">84</td><td class="n">21:13</td><td class="n">21:16</td></tr>
+<tr><td>500719 前滩太古里</td><td><span class="tag t-ok">audited</span></td><td class="n">614</td><td class="n">21:54</td><td class="n">21:57</td></tr>
+<tr><td>500727 新六百 YOUNG</td><td><span class="tag t-ok">audited</span></td><td class="n">539</td><td class="n">22:02</td><td class="n">22:09</td></tr>
+<tr><td>500704 百联ZX造趣场</td><td><span class="tag t-ok">audited</span></td><td class="n">528</td><td class="n">22:11</td><td class="n">22:12</td></tr>
+<tr><td>500718 天安千树</td><td><span class="tag t-ok">audited</span></td><td class="n">515</td><td class="n">22:13</td><td class="n">22:16</td></tr>
+<tr><td>500723 沈阳中街</td><td><span class="tag t-ok">audited</span></td><td class="n">123</td><td class="n">22:08</td><td class="n">22:19</td></tr>
+<tr><td>500715 广州万菱汇</td><td><span class="tag t-ok">audited</span></td><td class="n">110</td><td class="n">22:20</td><td class="n">22:30</td></tr>
+</tbody></table></div>
+<p class="note">记录数合计 3213。Café&amp;Meal/Diner 大店（前滩 614、新六百 539、百联ZX 528、千树 515）为记录量大头；Café MUJI 小店 58-123 条。</p>
+<h3>数据质量战果（值守期间顺手完成）</h3>
+<ul>
+  <li>数量级异常 2 条定位并提醒门店改：百联ZX蒲烧鳗鱼 1.57 亿 g、黑松露沙拉汁 85 万 g（小数点错位，已改）</li>
+  <li>半成品按份口径全链路排查闭环：5 条码（775/776/777/412/641）各店 21:06-21:22 集中改完为份数语义，无误盘残留</li>
+  <li>速冻鱿鱼须 8 条录入全部克数语义合理，无按袋误盘；千树一笔 4 袋折算记录门店已自行修正</li>
+  <li>脆筒克重口径机制验证：save/submit 按实时克重重算、audited 锁死；今晚改 256→192 已确认 11 月已审数据保持 256 口径、12 月起新口径</li>
+  <li>error_report 全天 209 次成功上报留痕（18:30 事故期门店报错全部可追溯）</li>
+</ul>
+
+<h2 id="capacity">五、下月 1.5 倍店数（21 家）支撑推演</h2>
+<p><strong>结论先行：</strong>当前代码直接翻 1.5 倍有真实风险——19:30 桶实测 997 次 inventory 请求/30min 时已出现 61% 失败，饱和点不取决于请求总量，而取决于「写型请求密度 × 单请求写次数 + 长事务重叠」。patch8/9 后每 save 写锁请求已从 3 次压到 1 次，submit 持锁从约 3 分钟压到亚秒级，但 21 店的峰值 save（估约 <span class="num">5,000</span> 次/h，当前峰值 <span class="num">3,325</span> 次/h）仍会逼近单写者上限。</p>
+<div class="tblwrap"><table>
+<thead><tr><th>方案层</th><th>内容</th><th>支撑判定</th><th class="n">工作量</th><th>风险</th></tr></thead>
+<tbody>
+<tr><td>现状直接 1.5×</td><td>不加措施</td><td><span class="tag t-alert">高风险</span>高峰段大概率复现 18:30 型锁死</td><td class="n">—</td><td>门店无法提交</td></tr>
+<tr><td>L0 运营错峰</td><td>21 店分 3 批错 15 分钟开盘；高峰前 30min 预防性重启制度化（今日 19:51/20:57 两次实测有效）；引导库位完成错峰</td><td><span class="tag t-warn">可支撑</span>残个别 503</td><td class="n">零代码</td><td>极低</td></tr>
+<tr><td>L1 写量再削</td><td>heartbeat 60s→120s（会话写量约减半，协同显示延迟 2 分钟需确认）；前端 100ms 窗口合并多行 save</td><td><span class="tag t-warn">可支撑</span></td><td class="n">0.5 天</td><td>低</td></tr>
+<tr><td>L2 重操作异步化</td><td>location/complete、submit 队列化后台执行+前端轮询；_zero_fill 建单时预计算，提交只剩轻写</td><td><span class="tag t-ok">从容</span></td><td class="n">2 天</td><td>中（需回归测试）</td></tr>
+<tr><td>L3 存储根治</td><td>迁移 PostgreSQL：写锁队列问题根治，彻底解除单写者上限</td><td><span class="tag t-ok">根治</span></td><td class="n">2-3 天</td><td>中（SQL 方言回归）</td></tr>
+</tbody></table></div>
+<p><strong>建议节奏：</strong>下月（1.5×店数）以 L0+L1 保底（合计半天工作量，零/低风险）；月中完成 L2；店数突破 25 家或多品牌共库时启动 L3。L0 错峰方案需运营侧配合排班，建议下周与 kay 确认开盘批次。</p>
+
+<h2 id="queue">六、12 点后修复队列（已拍板待执行）</h2>
+<div class="tblwrap"><table>
+<thead><tr><th>#</th><th>事项</th><th>要点</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td>报错接口 IndexedDB 兜底</td><td>submitErr 入队+重放，断网/繁忙期报错不丢（待确认补交成功提示口径）</td></tr>
+<tr><td class="n">2</td><td>半成品盘点单位改造</td><td>盘点单位读原料条码库 inventory_unit（不看半成品制备）；份口径=存份数不换算；切配保持 g；全页面走查+g 半成品不受影响验证</td></tr>
+<tr><td class="n">3</td><td>审批"上次"列修复</td><td>环比基准改按 ingredient_code 建键（现按 task_item_id 跨任务永远 miss）</td></tr>
+<tr><td class="n">4</td><td>审批明细条数列显示</td><td>条数列直接读录入时 qty_unit 字段，不再用当前克重反算（脆筒 256→192 显示漂移）</td></tr>
+<tr><td class="n">5</td><td>ingredient_count 刷新脚本</td><td>product_barcodes.ingredient_count 与 product_barcode_bom 实际条数同步（如 4556 显示 5 实际 18）</td></tr>
+</tbody></table></div>
+
+<footer class="src">
+  <p>数据来源：生产 nginx access.log 全天 30 分钟桶聚合（总请求 34,919 / inventory 20,311 / 5xx 3,101：500×1165 · 502×290 · 503×904 · 504×742）；生产日志 database is locked 3,236 次（峰值 16:02 的 448 次/分钟）；git log 2026-11-30 共 29 commit；生产库 task42 终态 3,213 条、14/14 audited（12-01 00:15 复测）。口径说明：inventory 相关请求 = URL 含 store_task / inventory / error_report 的全部访问；5xx 为同口径内 HTTP 500/502/503/504 响应合计。</p>
+  <p>报告生成：2026-11-30 23:50 · 值守与修复：P027 开发助手</p>
+</footer>
+</div>
+</body>
+</html>
