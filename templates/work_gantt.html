@@ -192,7 +192,7 @@
     cursor:default;z-index:2;border:1px solid transparent;
   }
   .bar .bar-prog{position:absolute;left:0;top:0;bottom:0;border-radius:6px 0 0 6px;z-index:0;}
-  .bar .bar-txt{position:relative;z-index:1;white-space:nowrap;vertical-align:middle;}
+  .bar .bar-txt{position:relative;z-index:1;white-space:nowrap;vertical-align:middle;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
   .bar{transition:box-shadow .15s ease,border-color .15s ease;}
   .bar:hover{box-shadow:0 3px 10px rgba(21,32,51,.22);z-index:20;}
   body[data-theme="soft"] .bar:hover{border-color:var(--dk);}
@@ -215,8 +215,8 @@
   }
   .ms-label{
     position:absolute;top:50%;transform:translateY(-50%);
-    font-size:11px;font-weight:600;white-space:nowrap;z-index:2;pointer-events:none;
-    padding-left:9px;
+    font-size:11px;font-weight:600;white-space:nowrap;z-index:2;pointer-events:auto;
+    padding-left:9px;max-width:200px;overflow:hidden;text-overflow:ellipsis;
   }
   .today-line{
     position:absolute;top:0;bottom:0;width:0;z-index:4;pointer-events:none;
@@ -1050,7 +1050,7 @@ xml+='</Row>\n';
           if(t.milestone){
             var msCls='ms'+(t.actual_completion_date?' completed':'');
             inner+='<div class="'+msCls+'" data-i="'+idx+'" style="left:'+pct(t.start)+'%">'+(t.actual_completion_date?'<i class="fa-solid fa-check bar-check"></i>':'')+'</div>';
-            inner+='<span class="ms-label" style="left:'+pct(t.start)+'%;color:'+color.dk+'">'+esc(t.name)+'</span>';
+            inner+='<span class="ms-label" title="'+esc(t.name)+'" style="left:'+pct(t.start)+'%;color:'+color.dk+'">'+esc(t.name)+'</span>';
           }else{
             var lp=pct(t.start);
             var wp=dayDiff(t.start,new Date(+t.end+86400000))/totalDays*100;
@@ -1649,6 +1649,7 @@ var timer=null;
     win.document.write('.g-year-row,.g-month-row{grid-template-columns:repeat(var(--n,1),1fr) !important;}');
     win.document.write('.bar{background:var(--c,#2D4A3E) !important;color:#fff !important;border-color:var(--c,#2D4A3E) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
     win.document.write('.bar .bar-prog{background:rgba(0,0,0,.22) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.bar-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%;}');
     win.document.write('.g-modname{background:var(--fill,#2D4A3E33) !important;border-top-color:var(--c,#2D4A3E) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
     win.document.write('.mod-badge{background:var(--c,#2D4A3E) !important;color:#fff !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
     win.document.write('.ms{background:#fff !important;border:2px solid #EFA94E !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
