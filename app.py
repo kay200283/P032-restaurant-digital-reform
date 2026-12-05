@@ -148,5 +148,22 @@ def inject_user():
 def index():
     return redirect(url_for('work_mgmt.calendar_page'))
 
+@app.route('/api/upload_image', methods=['POST'])
+def api_upload_image():
+    # kay 12-06: 富文本粘贴截图上传为文件, 替代 base64 内联(防报告HTML膨胀)
+    import uuid, datetime
+    f = request.files.get('file')
+    if not f or not f.filename:
+        return jsonify({'success': False, 'error': 'no file'}), 400
+    ext = os.path.splitext(f.filename)[1].lower()
+    if ext not in ('.png', '.jpg', '.jpeg', '.gif', '.webp'):
+        ext = '.png'
+    sub = datetime.date.today().strftime('%Y%m')
+    d = os.path.join(app.static_folder, 'uploads', 'editor', sub)
+    os.makedirs(d, exist_ok=True)
+    fn = uuid.uuid4().hex + ext
+    f.save(os.path.join(d, fn))
+    return jsonify({'success': True, 'url': '/static/uploads/editor/%s/%s' % (sub, fn)})
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)

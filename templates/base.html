@@ -6,25 +6,24 @@
     <title>{% block title %}餐厅数字化改革{% endblock %}</title>
     <!-- 字体预加载：消除FOUT（刷新后icon消失再出现） -->
     <link rel="preload" href="/static/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/static/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/static/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin> media="(min-width: 769px)"
     <style>
+    /* kay 12-06 性能优化：移动端(≤768px)不注册任何自托管字体，直接系统字体栈（苹方/鸿蒙），省约12.7MB；桌面保留 Inter/Space Grotesk，Noto 改走分片子集 noto-subset.css */
+    @media (min-width: 769px) {
     /* Inter - SIL开源协议可商用 */
     @font-face { font-family: 'Inter'; font-weight: 300; font-style: normal; font-display: swap; src: url('/static/fonts/Inter-Regular.woff2') format('woff2'); }
     @font-face { font-family: 'Inter'; font-weight: 400; font-style: normal; font-display: swap; src: url('/static/fonts/Inter-Regular.woff2') format('woff2'); }
     @font-face { font-family: 'Inter'; font-weight: 500; font-style: normal; font-display: swap; src: url('/static/fonts/Inter-Medium.woff2') format('woff2'); }
     @font-face { font-family: 'Inter'; font-weight: 600; font-style: normal; font-display: swap; src: url('/static/fonts/Inter-Bold.woff2') format('woff2'); }
     @font-face { font-family: 'Inter'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/Inter-Bold.woff2') format('woff2'); }
-    /* Noto Sans SC (思源黑体) - SIL开源协议可商用 */
-    @font-face { font-family: 'Noto Sans SC'; font-weight: 300; font-style: normal; font-display: swap; src: url('/static/fonts/NotoSansSC-Regular.woff2') format('woff2'); }
-    @font-face { font-family: 'Noto Sans SC'; font-weight: 400; font-style: normal; font-display: swap; src: url('/static/fonts/NotoSansSC-Regular.woff2') format('woff2'); }
-    @font-face { font-family: 'Noto Sans SC'; font-weight: 500; font-style: normal; font-display: swap; src: url('/static/fonts/NotoSansSC-Bold.woff2') format('woff2'); }
-    @font-face { font-family: 'Noto Sans SC'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/NotoSansSC-Bold.woff2') format('woff2'); }
     /* Space Grotesk - SIL开源协议可商用 */
     @font-face { font-family: 'Space Grotesk'; font-weight: 500; font-style: normal; font-display: swap; src: url('/static/fonts/SpaceGrotesk-variable.ttf') format('truetype'); }
     @font-face { font-family: 'Space Grotesk'; font-weight: 700; font-style: normal; font-display: swap; src: url('/static/fonts/SpaceGrotesk-variable.ttf') format('truetype'); }
+    }
     </style>
     <link rel="stylesheet" href="/static/css/style.css?v=1785858524">
     <link rel="stylesheet" href="/static/css/fontawesome.min.css">
+    <link rel="stylesheet" href="/static/css/noto-subset.css" media="(min-width: 769px)">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -236,6 +235,31 @@
 </style><script>
 function toggleSidebar(){var s=document.querySelector('.sidebar'),o=document.getElementById('sidebarOverlay'),b=document.getElementById('mobileMenuToggle');if(!o){o=document.createElement('div');o.id='sidebarOverlay';o.className='sidebar-overlay';o.onclick=toggleSidebar;document.body.appendChild(o)}s.classList.toggle('show');o.classList.toggle('show');if(b&&window.innerWidth<=768){b.style.display=s.classList.contains('show')?'none':'block'}}
 document.querySelectorAll('.sidebar .nav-item').forEach(function(l){l.addEventListener('click',function(){var s=document.querySelector('.sidebar'),o=document.getElementById('sidebarOverlay'),b=document.getElementById('mobileMenuToggle');if(s)s.classList.remove('show');if(o)o.classList.remove('show');if(b&&window.innerWidth<=768)b.style.display='block'})});
+</script>
+<script>
+/* kay 12-06: 富文本粘贴截图自动上传为文件(替代base64内联, 防报告HTML膨胀) */
+document.addEventListener('paste', function(e){
+    var ed = e.target && e.target.isContentEditable ? e.target : null;
+    if (!ed) return;
+    var items = (e.clipboardData||{}).items || [], file = null;
+    for (var i=0;i<items.length;i++){
+        if (items[i].type && items[i].type.indexOf('image/')===0){ file=items[i].getAsFile(); break; }
+    }
+    if (!file) return;
+    e.preventDefault();
+    try { document.execCommand('insertHTML', false, '<span class="paste-uploading" style="color:#999">[图片上传中…]</span>'); } catch(err){}
+    var fd = new FormData(); fd.append('file', file, file.name||'paste.png');
+    fetch('/api/upload_image', {method:'POST', body: fd, credentials:'same-origin'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+          var ph = document.querySelector('.paste-uploading'); if (ph) ph.remove();
+          if (d && d.success && d.url){
+              try { document.execCommand('insertHTML', false, '<img src="'+d.url+'" style="max-width:100%">'); }
+              catch(err){ if(window.toastMsg) toastMsg('插入失败','error'); }
+          } else if (window.toastMsg) toastMsg('图片上传失败','error');
+      })
+      .catch(function(){ var ph=document.querySelector('.paste-uploading'); if (ph) ph.remove(); if(window.toastMsg) toastMsg('图片上传失败','error'); });
+});
 </script>
 <script src="/static/js/ime_guard.js?v=20261129"></script>
 </body>
