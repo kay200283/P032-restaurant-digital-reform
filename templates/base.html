@@ -6,7 +6,7 @@
     <title>{% block title %}餐厅数字化改革{% endblock %}</title>
     <!-- 字体预加载：消除FOUT（刷新后icon消失再出现） -->
     <link rel="preload" href="/static/webfonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/static/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin> media="(min-width: 769px)"
+    <link rel="preload" href="/static/fonts/Inter-Regular.woff2" as="font" type="font/woff2" crossorigin media="(min-width: 769px)">
     <style>
     /* kay 12-06 性能优化：移动端(≤768px)不注册任何自托管字体，直接系统字体栈（苹方/鸿蒙），省约12.7MB；桌面保留 Inter/Space Grotesk，Noto 改走分片子集 noto-subset.css */
     @media (min-width: 769px) {
