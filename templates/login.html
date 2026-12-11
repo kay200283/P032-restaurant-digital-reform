@@ -122,12 +122,12 @@
             <form class="login-form" id="loginForm">
                 <div class="form-group">
                     <label>用户名</label>
-                    <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+                    <input autocomplete="username" type="text" id="username" name="username" placeholder="请输入用户名" required>
                 </div>
                 
                 <div class="form-group">
                     <label>密码</label>
-                    <input type="password" id="password" name="password" placeholder="请输入密码" required>
+                    <input autocomplete="current-password" type="password" id="password" name="password" placeholder="请输入密码" required>
                 </div>
                 
                 <div class="login-error" id="loginError"></div>
@@ -156,15 +156,15 @@
             <p class="hint">首次登录必须修改默认密码</p>
             <div class="form-group">
                 <label>原密码</label>
-                <input type="password" id="old-password">
+                <input autocomplete="current-password" type="password" id="old-password">
             </div>
             <div class="form-group">
                 <label>新密码（至少6位）</label>
-                <input type="password" id="new-password">
+                <input autocomplete="new-password" type="password" id="new-password">
             </div>
             <div class="form-group">
                 <label>确认新密码</label>
-                <input type="password" id="confirm-password">
+                <input autocomplete="new-password" type="password" id="confirm-password">
             </div>
             <div class="pwd-error-msg" id="pwdError"></div>
             <div class="modal-actions">
