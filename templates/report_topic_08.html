@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品切配半成品线上化专项 · 项目启动报告 v1.0</title>
+<style>
+:root{
+  --ink:#2D4A3E; --ink-deep:#22392F; --bg:#F2EFE9; --card:#FBF9F4; --line:#D8D2C4;
+  --gray:#6E6A5E; --ok:#1F6B3D; --warn:#8A6D3B; --danger:#9C3838; --tag:#EEF2EC;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#2B2A26;font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.75}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 64px}
+h1,h2,h3{font-family:"Noto Sans SC","PingFang SC",sans-serif;color:var(--ink);line-height:1.4}
+h1{font-size:1.9em;margin:0 0 6px}
+h2{font-size:1.3em;margin:44px 0 6px;padding-left:12px;border-left:4px solid var(--ink)}
+h3{font-size:1.05em;margin:22px 0 4px}
+p{margin:8px 0}
+.lead{color:var(--gray);font-size:.92em}
+.num{font-variant-numeric:tabular-nums;font-family:Inter,"SF Mono",Consolas,monospace}
+/* 封面 */
+.cover{padding:52px 0 8px}
+.cover .meta{color:var(--gray);font-size:.9em;margin-top:10px}
+.cover .meta b{color:var(--ink)}
+.badge{display:inline-block;background:var(--tag);border:1px solid var(--line);color:var(--ink);border-radius:4px;padding:1px 10px;font-size:.82em;margin-right:8px}
+/* 摘要带 */
+.summary{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 20px;margin:20px 0}
+.stat-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.stat{flex:1;min-width:96px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-align:center}
+.stat .n{font-size:1.35em;font-weight:700;color:var(--ink);font-family:Inter,monospace}
+.stat .t{font-size:.78em;color:var(--gray)}
+/* 表格 */
+.tbl-wrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:.92em;background:var(--card)}
+th{background:var(--ink);color:#fff;font-weight:600;padding:8px 10px;text-align:left;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.c,th.c{text-align:center}
+caption{caption-side:top;text-align:left;color:var(--gray);font-size:.85em;padding:4px 0}
+/* 甘特 */
+.gantt{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 0}
+.g-row{display:grid;grid-template-columns:minmax(190px,240px) 1fr;gap:0;align-items:center;min-width:620px}
+.g-head{border-bottom:2px solid var(--ink)}
+.g-head .g-months{display:grid;grid-template-columns:repeat(11,1fr)}
+.g-months span{text-align:center;font-size:.8em;color:var(--gray);padding:6px 0}
+.g-months span.half{border-left:1px dashed var(--line)}
+.g-name{font-size:.85em;padding:6px 12px;border-bottom:1px solid var(--bg)}
+.g-cells{position:relative;display:grid;grid-template-columns:repeat(11,1fr);height:30px;border-bottom:1px solid var(--bg)}
+.g-cells i{border-left:1px dashed var(--bg)}
+.g-bar{position:absolute;top:7px;height:16px;background:var(--ink);border-radius:3px;opacity:.9}
+.g-bar.light{opacity:.45}
+.g-bar.ok{background:var(--ok)}
+.g-bar.warn{background:var(--warn)}
+.g-legend{display:flex;gap:16px;flex-wrap:wrap;padding:10px 12px 0;font-size:.8em;color:var(--gray)}
+.g-legend em{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+/* 卡片/列表 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.box h3{margin-top:2px}
+.box ul,.plain ul{margin:6px 0;padding-left:1.4em}
+.box li,.plain li{margin:4px 0}
+.plain{padding:0}
+.kbd{font-size:.8em;color:var(--gray)}
+.g-name .kbd{display:block;margin-top:2px}
+.stage{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.stage .st{flex:1;min-width:130px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:relative}
+.stage .st b{color:var(--ink);display:block;font-size:.95em}
+.stage .st span{font-size:.8em;color:var(--gray)}
+.stage .st .idx{position:absolute;top:-10px;left:10px;background:var(--ink);color:#fff;border-radius:4px;font-size:.72em;padding:0 8px}
+.arrow-note{color:var(--gray);font-size:.85em;text-align:center;margin:4px 0}
+/* 提示 */
+.note{background:#F6F1E7;border:1px solid #E3D9C2;border-radius:8px;padding:12px 16px;margin:14px 0;font-size:.92em}
+.note b{color:var(--warn)}
+/* 页脚 */
+footer{margin-top:52px;padding-top:14px;border-top:1px solid var(--line);color:var(--gray);font-size:.85em}
+footer p{margin:4px 0}
+/* 导航 */
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 18px;margin:18px 0;font-size:.9em}
+nav.toc a{color:var(--ink);text-decoration:none;margin-right:14px;white-space:nowrap;display:inline-block;padding:3px 0}
+nav.toc a:hover{text-decoration:underline}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* 打印 */
+@media print{
+  body{background:#fff;font-size:12px}
+  .wrap{max-width:none;padding:0}
+  h2{page-break-after:avoid}
+  .box,.summary,.note,table,.gantt{page-break-inside:avoid}
+  nav.toc{display:none}
+}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="cover">
+  <div>
+    <span class="badge">个人课题 · 改动申请版</span><span class="badge">项目组启动会用</span><span class="badge">v1.0 启动会版</span>
+  </div>
+  <h1>商品切配半成品线上化专项<br>项目启动报告</h1>
+  <p class="lead">以商品管理系统为唯一载体，打通 原料条码 → 切配 → 半成品 → 效期 → 成品BOM 的制备主数据链路</p>
+  <p class="meta">提交：<b>kay（数字化）</b>　·　审批：波哥（课题改动申请，12-08 前提交）　·　评审：项目组全员（下周启动会）　·　日期：2026-12-04　·　周期：2026年12月 – 2027年10月</p>
+</header>
+
+<nav class="toc" aria-label="章节导航">
+  <a href="#s1">一 背景与问题</a>
+  <a href="#s2">二 目标与效果</a>
+  <a href="#s3">三 范围与现状</a>
+  <a href="#s4">四 总体方案</a>
+  <a href="#s5">五 进度计划</a>
+  <a href="#s6">六 组织分工</a>
+  <a href="#s7">七 风险与对策</a>
+  <a href="#s8">八 验收标准</a>
+</nav>
+
+<section class="summary" aria-label="专项摘要">
+  <p><b>一句话：</b>把研发配方单、采购 BOM、制作 SOP、效期设置四套割裂的数据，收敛到商品管理系统一套主数据上，实现「一方改动、全模块同步」，最终门店盘点可以透过 BOM 反推真实需要的原料、切配、半成品。</p>
+  <div class="stat-row">
+    <div class="stat"><div class="n num">832</div><div class="t">原料（682原料/150半成品）</div></div>
+    <div class="stat"><div class="n num">120</div><div class="t">切配（估）</div></div>
+    <div class="stat"><div class="n num">700+</div><div class="t">半成品（含不在用）</div></div>
+    <div class="stat"><div class="n num">1,518</div><div class="t">效期</div></div>
+    <div class="stat"><div class="n num">283</div><div class="t">成品计划（在售）</div></div>
+    <div class="stat"><div class="n num">378</div><div class="t">成品条码（在售）</div></div>
+  </div>
+</section>
+
+
+<section id="s1">
+<h2>一、专项背景与问题</h2>
+<p>目前与商品制备相关的数据分散在四方，各自独立管理、互不联通：</p>
+<div class="grid2">
+  <div class="box"><h3>研发 · 配方单</h3><p class="lead">配方与用量的源头，与 BOM、SOP 各自维护</p></div>
+  <div class="box"><h3>采购 · BOM 配置</h3><p class="lead">成品 BOM 独立配置，条码/规格/成本变更靠人工同步</p></div>
+  <div class="box"><h3>研发 · 制作 SOP</h3><p class="lead">制作流程独立编写，工序与配方脱节，改配方 SOP 不跟改</p></div>
+  <div class="box"><h3>效期设置</h3><p class="lead">效期独立设置，与原料/半成品档案无直接关联</p></div>
+</div>
+<h3>由此带来的四个痛点</h3>
+<ul>
+  <li><b>维护成本高</b>：同一份信息在四方重复维护，新品上架、原料变更要改多处。</li>
+  <li><b>错误率高</b>：人工多方维护，口径与版本容易不一致，改了一处漏三处。</li>
+  <li><b>及时性低</b>：变更靠人工传导，下游拿到的是滞后数据。</li>
+  <li><b>BOM 断链</b>：现有成品 BOM 不关联任何半成品、切配——成品数据无法得知具体用了哪些半成品、切配，<b>无法透过 BOM 反推门店真实需要盘哪些半成品、切配</b>。</li>
+</ul>
+</section>
+
+<section id="s2">
+<h2>二、专项目标与预期效果</h2>
+<h3>七大目标（透过商品管理系统实现）</h3>
+<ol>
+  <li>原料库唯一——全系统只认一套原料主数据；</li>
+  <li>工序管理统一标准和工时；</li>
+  <li>切配标准及应产率标准化建立；</li>
+  <li>半成品标准建立；</li>
+  <li>所有成品关联真实在用的半成品、切配；</li>
+  <li>效期管理库与原料/半成品直接关联；</li>
+  <li>其中一方数据改动，全部模块同步生效。</li>
+</ol>
+<h3>达到的效果</h3>
+<div class="grid2">
+  <div class="box"><h3>① 四方维护 → 系统维护</h3><p>研发配置完配方工序后，SOP、工序自动生成，不再单独编写维护。</p></div>
+  <div class="box"><h3>② 采购变更 → 全部同步</h3><p>采购变更条码、规格、成本，全模块自动同步变更，无需各方各自维护。</p></div>
+  <div class="box"><h3>③ 盘点 → BOM 反推</h3><p>门店盘点透过 BOM 反推，自动判定需要盘点的范围（原料/切配/成品），不再人工圈定。</p></div>
+  <div class="box"><h3>④ 效期 → 自动判定</h3><p>效期信息透过原料分类、形态自动判定，不再人工单独判断维护。</p></div>
+</div>
+</section>
+
+<section id="s3">
+<h2>三、范围与现状</h2>
+<h3>涉及范围（12-04 口径）</h3>
+<div class="tbl-wrap"><table>
+<caption>表1 专项涉及的数据范围</caption>
+<thead><tr><th>对象</th><th class="c">数量</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>原料</td><td class="c num">832</td><td>其中原料 682 / 半成品类 150</td></tr>
+<tr><td>效期</td><td class="c num">1,518</td><td>现有效期系统全部效期</td></tr>
+<tr><td>半成品</td><td class="c num">700+</td><td>含不在用，需先确认在用清单</td></tr>
+<tr><td>切配</td><td class="c num">120（估）</td><td>需按门店实际在用确认</td></tr>
+<tr><td>商品计划（在售）</td><td class="c num">283</td><td>成品主数据之一，AI 预判与 BOM 关联的对象</td></tr>
+<tr><td>商品条码库（在售成品）</td><td class="c num">378</td><td>成品条码主数据，与商品计划共同构成成品侧范围</td></tr>
+</tbody>
+</table></div>
+<h3>系统已有基础（改造不是从零开始）</h3>
+<div class="tbl-wrap"><table>
+<caption>表2 商品管理系统现状能力与专项承接关系</caption>
+<thead><tr><th>模块</th><th>现有能力</th><th>专项需要补齐</th></tr></thead>
+<tbody>
+<tr><td>原料库 / 条码库</td><td>原料档案、条码库、门店库位绑定已成体系</td><td>信息核实至 100% 准确、应产率补充、大类重新梳理</td></tr>
+<tr><td>BOM</td><td>已支持应产率 / 净用量口径</td><td>成品 BOM 关联真实在用的半成品、切配（当前断链）</td></tr>
+<tr><td>切配管理</td><td>独立入口、视角互斥、折算率、按类别分权已上线</td><td>切配全量创建、应产率标准化、与半成品递归关系</td></tr>
+<tr><td>半成品档案</td><td>档案体系、折算率、盘点单位（按份）已定标准</td><td>在用半成品全量确认、系统创建、标准建立</td></tr>
+<tr><td>商品计划 / 条码库</td><td>283 在售计划 + 378 在售条码，成本估算已打通</td><td>成品 ↔ 半成品/切配对应关系全量配置</td></tr>
+<tr><td>效期系统</td><td>1,518 条效期独立在管</td><td>规则生成逻辑系统化、与原料/半成品直接关联</td></tr>
+<tr><td>门店盘点</td><td>库位绑定、盘点 AI 巡检、绑定异常反推已有雏形</td><td>盘点单跟随系统动态生成，取消临时写死代码</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="s4">
+<h2>四、总体方案与改造方向</h2>
+<h3>切配与半成品的定义边界</h3>
+<p class="lead">制备链路四层对象：<b>原料（原态）→ 切配（单料形态加工）→ 半成品（组合或熟制加工）→ 成品（BOM 顶端，商品计划 283 / 条码库 378）</b>。本表覆盖前三类制备对象，成品侧由 AI 预判对应关系（步6）与 BOM 反推承接。三类对象的边界规则贯穿档案创建、BOM 配置、门店盘点三个环节——BOM 递归、成本计算与盘点反推均依赖此口径，启动会后各方按此统一执行。</p>
+<div class="tbl-wrap"><table>
+<caption>表3 切配与半成品各维度定义对照</caption>
+<thead><tr><th>维度</th><th>原料本身（270101 条码库）</th><th>切配（SP 编码）</th><th>半成品（270102 条码）</th></tr></thead>
+<tbody>
+<tr><td><b>加工性质</b></td><td>原态物料，不做制备加工</td><td>仅 <b>1 种原物料</b>的形态改变（切丝、切片、切块等物理加工），不改变物料成分</td><td><b>2 种及以上原料</b>组合加工，或单一原料经熟制等性状改变类加工（预熟制单品），包含成分组合与加工工序</td></tr>
+<tr><td><b>编码与档案</b></td><td>原料主条码（<b>270101 开头</b>），在原料条码库建档</td><td>不设单独条码，以 <b>SP 开头</b>编码维护档案记录，挂在原料主条码之下</td><td>有独立条码，以 <b>270102 开头</b>，作为独立商品建档</td></tr>
+<tr><td><b>计入成品 BOM</b></td><td>BOM 最底层归集：直接投料或经切配 / 半成品加工，最终折算为原料主条码的净用量</td><td>仅做切配引用——成品 BOM 按原料<b>主条码</b>计入，关联切配应产率换算投入与产出</td><td>以半成品条码（270102 开头）计入成品 BOM，作为独立层级参与 BOM 递归</td></tr>
+<tr><td><b>门店盘点</b></td><td>按原料主条码（270101 开头）盘点</td><td>不独立盘点：按原料主条码（<b>270101 开头</b>）盘点，同一主条码下的不同切配形态透过各自应产率计入净用量</td><td>按半成品条码（270102 开头）盘点，作为独立盘点对象</td></tr>
+<tr><td><b>效期管理</b></td><td>多状态效期维护在原料条码库本身：<b>拆分前 / 解冻中 / 解冻后 / 拆封或分装后</b>等，随原料自身管理</td><td>切配有<b>加工后专属效期</b>，维护在切配（SP）档案中，独立于原料效期、互不影响，纳入效期自动判定</td><td>半成品有<b>专属效期</b>，按 270102 档案维护效期规则并纳入效期自动判定</td></tr>
+<tr><td><b>示例</b></td><td>白萝卜（原态，未加工）</td><td>同一白萝卜的<b>萝卜丝 / 萝卜块 / 萝卜片</b>——共用原料主条码 270101，各自 SP 编码与应产率</td><td>凉拌菜半成品（多原料组合）、预熟制鸡排（单一原料熟制）——各自 270102 条码</td></tr>
+</tbody>
+</table></div>
+<div class="note"><b>行业基准对照</b>：食品加工与连锁餐饮供应链行业的通行划分与本口径一致——切配对应行业通称的「净菜 / 初加工品」：单一原料物理加工、不设独立条码、按加工规格与应产率管理损耗、盘点还原为原料主条码，效期按加工后形态单独设定（净料保质期通常短于原料原态）；半成品对应「调理半成品 / 预制半成品」：多原料配方组合、独立 SKU 与条码、独立保质期与独立 BOM 层级、按独立商品参与库存与盘点。单一原料经熟制等<b>性状改变</b>类加工（预熟制单品）按半成品管理，与行业惯例一致。</div>
+<h3>五阶段总体路线</h3>
+<div class="stage">
+  <div class="st"><span class="idx">阶段一</span><b>基础信息准确</b><span>12月 · 原料库核实+应产率+大类梳理</span></div>
+  <div class="st"><span class="idx">阶段二</span><b>效期自动判定</b><span>1月起规则 · 与主数据关联</span></div>
+  <div class="st"><span class="idx">阶段三</span><b>切配上线</b><span>1月 · 全量创建+标准化</span></div>
+  <div class="st"><span class="idx">阶段四</span><b>半成品上线</b><span>2-3月 · 在用确认+创建</span></div>
+  <div class="st"><span class="idx">阶段五</span><b>成品关联BOM</b><span>3-7月 · AI预判+配置+盘点+MAPS校准</span></div>
+</div>
+<p class="arrow-note">基础信息是全部后续阶段的前提 → 效期规则先行建立（先原料，后随半成品上线扩展）→ 切配、半成品是 BOM 反推的中间层 → 成品关联与 MAPS 校准是价值兑现</p>
+<h3>核心改造点</h3>
+<ul>
+  <li><b>主数据收敛</b>：原料库成为唯一主数据源，条码、规格、成本变更只在源头发生一次，商品计划、条码库、BOM、切配、半成品各模块自动联动。</li>
+  <li><b>配方工序一体化</b>：研发配置配方+工序后，系统自动生成制作 SOP 与工序标准（含工时），SOP 不再独立编写。</li>
+  <li><b>效期规则引擎</b>：先取全量效期流水做数字化分析，再梳理规则生成逻辑做系统改造，效期与原料、切配（SP）、半成品档案直接关联、自动判定。</li>
+  <li><b>切配/半成品标准化</b>：切配带应产率标准（投入量→产出量），半成品建立统一标准，为 BOM 递归与成本计算打底。</li>
+  <li><b>成品对应关系 AI 预判</b>：对 283 个在售商品计划 + 378 个在售条码，AI 预判其对应的切配/半成品关系，研发核实后配置，最后研发复核。</li>
+  <li><b>盘点 BOM 反推</b>：盘点单改造为跟随系统动态生成盘点范围（原料/切配/成品），取消现行的临时写死代码。</li>
+</ul>
+</section>
+
+<section id="s5">
+<h2>五、项目进度计划（2026.12 – 2027.10）</h2>
+<h3>甘特总览</h3>
+<div class="gantt" role="img" aria-label="专项甘特图：步骤0至11横跨12月至10月">
+  <div class="g-row g-head">
+    <div class="g-name"><b>任务</b></div>
+    <div class="g-months"><span>12月</span><span>1月</span><span>2月</span><span>3月</span><span>4月</span><span>5月</span><span>6月</span><span>7月</span><span>8月</span><span>9月</span><span>10月</span></div>
+  </div>
+  <div class="g-row"><div class="g-name">0 原料库核实+应产率 <span class="kbd">采购运营</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar" style="left:0;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">1 大类分类重新梳理 <span class="kbd">采购运营</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar" style="left:0;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">2 效期流水获取与分析 <span class="kbd">稽核/采购运营/数字化</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar" style="left:0;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">3 效期规则梳理+系统改造 <span class="kbd">稽核+数字化</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar ok" style="left:9.09%;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">4 切配确认+创建+复核 <span class="kbd">数字化+采购运营+料理室</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar ok" style="left:9.09%;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">5 半成品确认+创建+复核 <span class="kbd">数字化+采购运营+料理室</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar ok" style="left:9.09%;width:27.27%"></span></div></div>
+  <div class="g-row"><div class="g-name">6 AI预判对应关系+配置 <span class="kbd">数字化+研发</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar ok" style="left:36.36%;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">7 盘点单改造（取消写死） <span class="kbd">数字化</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar ok" style="left:36.36%;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">8 门店盘点验证+缺失排查 <span class="kbd">门店运营+数字化</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar warn" style="left:45.45%;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">9 配置标准+运维移交 <span class="kbd">采购运营</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar light" style="left:54.55%;width:9.09%"></span></div></div>
+  <div class="g-row"><div class="g-name">10 MAPS成品/半成品BOM全量校准 <span class="kbd">采购运营</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar" style="left:54.55%;width:18.18%"></span></div></div>
+  <div class="g-row"><div class="g-name">11 成品配方单创建+复核 <span class="kbd">数字化+采购运营+研发</span></div><div class="g-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span class="g-bar ok" style="left:72.73%;width:27.27%"></span></div></div>
+  <div class="g-legend"><span><em style="background:#2D4A3E"></em>数据准备</span><span><em style="background:#1F6B3D"></em>系统建设/改造</span><span><em style="background:#8A6D3B"></em>验证</span><span><em style="background:#2D4A3E;opacity:.45"></em>运维标准</span></div>
+</div>
+<h3>任务明细</h3>
+<div class="tbl-wrap"><table>
+<caption>表4 步骤0-11任务、责任与交付物</caption>
+<thead><tr><th class="c">#</th><th>任务</th><th>责任方</th><th>协作方</th><th class="c">时间</th><th>交付物</th></tr></thead>
+<tbody>
+<tr><td class="c num">0</td><td>完成所有原料库信息核实及原料应产率补充，100%准确</td><td>采购运营</td><td>数字化（系统侧配合）</td><td class="c">12月</td><td>原料库 100% 准确、应产率全量补齐</td></tr>
+<tr><td class="c num">1</td><td>原料、半成品大类分类重新梳理，向项目组提案通过、修改完成</td><td>采购运营</td><td>项目组评审</td><td class="c">12月</td><td>新大类方案通过并落库</td></tr>
+<tr><td class="c num">2</td><td>获取现有效期系统所有效期、流水，数字化分析</td><td>稽核（效期）、采购运营（IT流水）</td><td>数字化（分析）</td><td class="c">12月</td><td>效期流水分析结论</td></tr>
+<tr><td class="c num">3</td><td>效期规则生成逻辑梳理与系统改造</td><td>餐厅稽核 + 数字化</td><td>采购运营（口径确认）</td><td class="c">1月</td><td>效期规则引擎上线</td></tr>
+<tr><td class="c num">4</td><td>确认门店所有切配类型 → 系统创建切配 → 研发最终复核</td><td>数字化（梳理）</td><td>采购运营 + 料理室（联合配置）</td><td class="c">1月上旬·约6个工作日</td><td>切配全量在库、应产率标准化</td></tr>
+<tr><td class="c num">5</td><td>确认所有门店在用半成品 → 系统创建半成品 → 研发最终复核</td><td>数字化（梳理）</td><td>采购运营 + 料理室（联合配置）</td><td class="c">1月中旬衔接~3月底</td><td>在用半成品全量在库、标准建立</td></tr>
+<tr><td class="c num">6</td><td>AI 预判所有商品对应切配/半成品关系 → 研发核实 → 完成对应关系配置 → 研发最终复核</td><td>数字化（梳理）</td><td>采购运营 + 料理室（联合配置）</td><td class="c">4月上半（2周）</td><td>283 计划 / 378 条码对应关系全量配置</td></tr>
+<tr><td class="c num">7</td><td>盘点单改造替换为所有半成品切配跟随系统，取消临时写死的代码</td><td>数字化</td><td>研发（范围口径确认）</td><td class="c">4月下半（2周）</td><td>盘点 BOM 反推机制上线</td></tr>
+<tr><td class="c num">8</td><td>门店当月盘点验证 → 缺失排查</td><td>门店运营（执行）</td><td>数字化（巡守）</td><td class="c">5月</td><td>验证通过、缺失清零</td></tr>
+<tr><td class="c num">9</td><td>制定配置标准，后续新品、变更由【料理采购】采购运营担当新建维护</td><td>采购运营</td><td>数字化（规范沉淀）</td><td class="c">6月</td><td>配置 SOP + 运维归属落地</td></tr>
+<tr><td class="c num">10</td><td>MAPS 系统中的成品/半成品 BOM 按照商品系统全量校准更新</td><td>采购运营</td><td>数字化（校验工具支持）</td><td class="c">6-7月·收官</td><td>MAPS 与商品系统 BOM 全量一致</td></tr>
+<tr><td class="c num">11</td><td>8月梳理成品清单与配方模板 → 9月起成品配方单创建 → 研发最终复核</td><td>数字化（梳理）</td><td>采购运营 + 料理室（联合配置）</td><td class="c">8月梳理 / 9月起创建·约27个工作日</td><td>283 个成品配方单全量在库</td></tr>
+</tbody>
+</table></div>
+<div class="note"><b>里程碑：</b>12月底 基础信息关闸（步0-2）→ 1月中 切配120个完成（步4）→ 1月底 效期规则上线（步3）→ 3月底 半成品700个全量创建完成（步5，跨1-3月）→ 4月底 对应关系全配+盘点改造开发完成（步6-7）→ 5月底 盘点验证通过、缺失清零（步8）→ 6月底 配置标准与运维移交（步9）→ 7月底 MAPS BOM 全量校准完成（步10）→ 8月 成品清单与配方模板梳理 → 9月起 成品配方单创建（步11）→ 10月中旬 283 个配方单全量完成，专项全链收官。</div>
+<div class="note"><b>工时口径：</b>切配 20 分钟/个（含图、步骤、配方、应产率完整配置，产能 21 个/工作日）、半成品 30 分钟/个（产能 14 个/工作日），按工作日 7 小时测算；半成品自 1 月切配完成后无缝衔接、跨 1-3 月（2027 春节 2/5-2/11 停工已扣除）；步 6/7 各 2 周落于 4 月上下半月，步 8 于 5 月完成门店盘点验证，步 9 于 6 月完成配置标准与运维移交，步 10 于 6-7 月收官；步 11 成品配方单 40 分钟/个（产能 10 个/工作日），283 个≈27 个工作日——8 月先梳理，9 月起创建（9 月 21 个工作日完成 210 个），10 月收尾 6 天，全链 10 月中旬收官。</div>
+</section>
+
+<section id="s6">
+<h2>六、组织与分工</h2>
+<div class="tbl-wrap"><table>
+<caption>表5 角色职责分工</caption>
+<thead><tr><th>角色 / 团队</th><th>在本专项中的职责</th><th class="c">主要参与阶段</th></tr></thead>
+<tbody>
+<tr><td><b>采购运营</b></td><td>原料库核实与应产率补充；大类梳理提案；对接 IT 获取效期流水；切配/半成品/对应关系联合配置；MAPS BOM 全量校准；项目后期担当新品与变更的配置维护主力</td><td class="c">全程（0/1/2/4/5/6/9/10）</td></tr>
+<tr><td><b>研发</b></td><td>配方与工序的源头口径；切配、半成品、对应关系的最终复核；盘点改造的范围口径确认</td><td class="c">4/5/6/7</td></tr>
+<tr><td><b>料理室</b></td><td>切配、半成品、对应关系的联合配置（与采购运营共同承担）</td><td class="c">4/5/6</td></tr>
+<tr><td><b>数字化</b></td><td>切配/半成品/对应关系梳理与 AI 预判；效期流水分析；效期规则系统改造；盘点单改造；验证期巡守</td><td class="c">2-8</td></tr>
+<tr><td><b>餐厅稽核</b></td><td>提供现有效期系统全部效期数据；效期规则生成逻辑的业务口径把关，与数字化共同完成系统改造</td><td class="c">2/3</td></tr>
+<tr><td><b>门店运营</b></td><td>组织门店当月盘点验证，执行缺失排查</td><td class="c">8</td></tr>
+<tr><td><b>项目组全员</b></td><td>大类梳理方案评审；各阶段成果确认；每周同步进度</td><td class="c">评审节点</td></tr>
+</tbody>
+</table></div>
+<p class="lead">分工原则：数据源头方对准确性负责（采购运营→原料，研发→配方复核），数字化负责系统侧改造与效率工具（AI 预判、巡守），业务配置由采购运营+料理室联合承担，验收由使用方（门店）闭环。</p>
+</section>
+
+<section id="s7">
+<h2>七、风险与对策</h2>
+<div class="tbl-wrap"><table>
+<caption>表6 主要风险与应对措施</caption>
+<thead><tr><th>风险</th><th>影响</th><th>对策</th></tr></thead>
+<tbody>
+<tr><td><b>基础信息准确率不达标</b></td><td>阶段一不关闸，后续切配/半成品/效期全部顺延</td><td>12月集中力量只做核实与补齐，数字化提供校验工具批量查漏；不达标不进入阶段二</td></tr>
+<tr><td><b>半成品 700+ 体量大</b></td><td>含大量不在用档案，全量整理耗时</td><td>先确认门店在用清单，按在用优先创建，不在用归档不占配置工时</td></tr>
+<tr><td><b>AI 预判对应关系不准</b></td><td>成品↔半成品/切配关系错配影响盘点范围</td><td>AI 只做初筛提效，研发核实+最终复核双关；抽样回放验证后再全量配置</td></tr>
+<tr><td><b>盘点切换风险</b></td><td>5月新机制上线，门店不适应影响当月盘点</td><td>保留并行验证期（6月步8），新旧范围对比输出差异清单，缺失排查清零后正式切换</td></tr>
+<tr><td><b>效期规则复杂度</b></td><td>规则遗漏导致自动判定错误</td><td>先全量流水分析覆盖现存场景，规则上线前用历史效期回放验证</td></tr>
+<tr><td><b>多方协同节奏</b></td><td>四方伙伴投入不足，配置滞后</td><td>里程碑节点项目组例会同步；每个阶段交付物明确到人</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="s8">
+<h2>八、验收标准</h2>
+<ul>
+  <li><b>阶段一</b>：原料库 832 条信息核实完成，准确率 100%，应产率全量补齐；大类方案项目组通过并落库。</li>
+  <li><b>阶段二</b>：1,518 条效期与原料/半成品完成直接关联，效期规则引擎按流水分析结论覆盖现存场景并通过历史回放。</li>
+  <li><b>阶段三</b>：门店在用切配全量系统创建（估 120 项），应产率标准化建立，研发复核通过。</li>
+  <li><b>阶段四</b>：门店在用半成品全量系统创建，半成品标准建立，研发复核通过。</li>
+  <li><b>阶段五</b>：283 个在售商品计划、378 个在售条码完成真实在用半成品/切配的对应关系配置；盘点单改为系统动态生成，临时写死代码下线。</li>
+  <li><b>终验</b>：门店整月盘点按 BOM 反推范围执行，缺失排查清零；MAPS 系统成品/半成品 BOM 与商品系统全量一致（步10）；配置标准发布，新品/变更由采购运营常态维护。</li>
+  <li><b>延伸（步11）</b>：283 个成品配方单全量创建并通过研发复核，研发配方单与商品系统 BOM 同源联动。</li>
+</ul>
+<div class="note"><b>长期效果锚定</b>：专项验收后，系统进入「一方改动、全模块同步」的常态——研发配置配方工序即生成 SOP 与工序，采购变更条码/规格/成本全链同步，门店盘点范围由 BOM 反推自动判定。</div>
+</section>
+
+<footer>
+  <p><b>版本</b>：v1.0（12-04 定稿，排期与分工经 kay 确认；工时口径见第五章）</p>
+  <p><b>用途</b>：① 12-08 前随个人课题改动申请提交波哥；② 下周项目组启动会评审用</p>
+  <p><b>待细化项</b>：各步骤周级排期、AI 预判与研发核实的具体作业形式、并行验证期的差异比对口径——启动会评审后补齐</p>
+  <p><b>数据口径说明</b>：范围内数字为 12-04 kay 排期稿口径；系统现状能力描述基于商品管理系统当前版本。</p>
+</footer>
+
+</div>
+</body>
+</html>
+

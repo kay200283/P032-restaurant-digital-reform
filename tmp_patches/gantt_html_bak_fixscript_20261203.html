@@ -1,0 +1,1863 @@
+{% extends "base.html" %}
+{% block title %}系统开发日程{% endblock %}
+{% block page_title %}系统开发日程{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Gantt-specific overrides - no sidebar padding needed */
+:root {
+  --brand: #2D4A3E;
+  --brand-bg: #E8F0ED;
+  --brand-dk: #1A2F27;
+  --gantt-font: 'Noto Sans SC', 'Inter', sans-serif;
+}
+  :root{
+    --bg:#F6F8FB;
+    --card:#FFFFFF;
+    --ink:#152033;
+    --ink-2:#637089;
+    --brand:#2D4A3E;
+    --line:#E6EAF2;
+    --today:#E0706A;
+    --ms:#EFA94E;
+    --radius:12px;
+    --mod-w:150px;
+    --proj-w:180px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Inter","IBM Plex Sans","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    font-size:14px;
+    line-height:1.6;
+  }
+  .app{max-width:1200px;margin:0 auto;padding:24px 20px 48px;}
+
+  header.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px;}
+  header.top h1{font-size:22px;margin:0;letter-spacing:.5px;}
+  header.top .sub{color:var(--ink-2);font-size:13px;margin:2px 0 0;}
+  header.top .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+  button{
+    font-family:inherit;font-size:13px;cursor:pointer;
+    border-radius:8px;padding:8px 14px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);transition:all .15s ease;
+  }
+  button:hover{border-color:var(--brand);color:var(--brand);}
+  button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:1px;}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;}
+  button.primary:hover{background:#1a3a2f;color:#fff;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;}
+  .stat .num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .stat .lbl{color:var(--ink-2);font-size:12px;margin-top:2px;}
+
+  .main{display:flex;flex-direction:column;gap:16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;}
+  .card h2{font-size:15px;margin:0 0 10px;}
+  .card h2 .hint{font-weight:400;color:var(--ink-2);font-size:12px;margin-left:8px;}
+
+  /* 表单录入 */
+  .form-box{border:1px solid var(--line);border-radius:10px;background:#FAFBFD;padding:12px;margin-bottom:14px;}
+  .form-box .form-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+  details.input-card>summary.add-summary{list-style:none;cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;user-select:none;}
+  details.input-card>summary.add-summary::-webkit-details-marker{display:none;}
+  details.input-card>summary.add-summary::before{content:'\25B8';font-size:13px;color:var(--ink-2);transition:transform .15s ease;}
+  details.input-card[open]>summary.add-summary::before{transform:rotate(90deg);}
+  details.input-card>summary.add-summary .fa-plus{color:var(--brand);}
+  details.input-card>summary.add-summary:hover{color:var(--brand);}
+  .add-hint{font-weight:400;font-size:12px;color:var(--ink-2);margin-left:auto;}
+  .form-grid{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;}
+  .form-grid label,.form-grid .field{font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:5px;min-width:200px;flex:1;}
+  .form-grid .lbl{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#3A4658;white-space:nowrap;}
+  .form-grid .req{color:#E0533D;font-style:normal;font-weight:700;}
+  .form-grid .tip{font-weight:400;font-size:11px;color:#9AA5BA;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px;display:inline-block;vertical-align:middle;}
+  .form-grid input[type=text],.form-grid input[type=month],.form-grid input[type=number]{
+    padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+    font-size:13px;font-family:inherit;background:#fff;color:var(--ink);width:100%;height:36px;
+  }
+  .form-grid input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(45,74,62,.1);}
+  .form-grid input::placeholder{color:#B4BCCB;}
+  .form-grid input:disabled{background:#F2F4F8;color:#9AA5BA;cursor:not-allowed;}
+  .radio-row{display:flex;gap:16px;align-items:center;min-height:36px;font-size:13px;color:var(--ink);}
+  .radio-row label{display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:400;flex-direction:row;white-space:nowrap;}
+  .form-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto;}
+  .form-msg{font-size:12px;color:var(--ok,#16A37B);}
+  .form-msg.err{color:#B42318;}
+
+  textarea{
+    width:100%;min-height:340px;resize:vertical;
+    border:1px solid var(--line);border-radius:8px;
+    padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+    font-size:13px;line-height:1.8;color:var(--ink);background:#FCFDFF;
+  }
+  details.help{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#FAFBFD;}
+  details.help summary{cursor:pointer;font-size:13px;color:var(--brand);font-weight:600;}
+  details.help .help-body{margin-top:8px;font-size:12.5px;color:var(--ink-2);}
+  details.help code{background:#EEF2F9;border-radius:4px;padding:1px 6px;font-size:12px;color:var(--ink);}
+  details.help pre{background:#F2F5FA;border-radius:6px;padding:8px 10px;overflow-x:auto;margin:6px 0;font-size:12px;}
+  .errors{margin-top:10px;border:1px solid #F3C3C3;background:#FDF1F1;border-radius:8px;padding:8px 12px;color:#B42318;font-size:12.5px;display:none;}
+  .errors.show{display:block;}
+
+  /* 甘特图 - 新布局：左侧固定 + 右侧可滚动 */
+  .gantt-layout{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:visible;padding-bottom:17px;}
+  .gantt-headwrap{display:flex;position:sticky;top:var(--gantt-top,0px);z-index:20;background:#fff;}
+  .gantt-headcorner{flex-shrink:0;width:calc(var(--mod-w) + var(--proj-w));box-sizing:border-box;background:#F7F9FC;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-size:12px;color:var(--ink-2);font-weight:600;height:54px;}
+  .gantt-headscroll{flex:1;overflow:hidden;min-width:0;background:#F7F9FC;border-bottom:1px solid var(--line);}
+  .gantt-headinner{min-width:calc(var(--n,1)*100px);}
+  .gantt-bodywrap{display:flex;min-width:0;flex:1;}
+  .gantt-fixed{flex-shrink:0;display:grid;grid-template-columns:var(--mod-w) var(--proj-w);background:#fff;z-index:10;position:relative;}
+  .gantt-scroll{flex:1;overflow-x:auto;min-width:0;margin-bottom:-17px;}
+  .gantt-timeline{display:flex;flex-direction:column;min-width:calc(var(--n,1)*100px);}
+  
+  .gantt-inner{display:grid;grid-template-columns:repeat(var(--n,1),minmax(100px,1fr));}
+  .g-corner{
+    grid-column:1 / span 2;background:#F7F9FC;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;padding:0 12px;font-size:12px;color:var(--ink-2);font-weight:600;
+    height:54px;box-sizing:border-box;
+  }
+  .g-year,.g-month{
+    display:flex;align-items:center;justify-content:center;
+    background:#F7F9FC;font-size:12px;color:var(--ink-2);
+    border-bottom:1px solid var(--line);border-left:1px solid #F0F3F8;
+    white-space:nowrap;overflow:hidden;box-sizing:border-box;
+  }
+  .g-year-row{display:grid;grid-template-columns:repeat(var(--n,1),minmax(100px,1fr));}
+  .g-month-row{display:grid;grid-template-columns:repeat(var(--n,1),minmax(100px,1fr));}
+  .g-year{font-weight:700;color:var(--ink);height:28px;}
+  .g-month{height:26px;font-variant-numeric:tabular-nums;}
+
+  /* 一级：模块列 */
+  .g-modname{
+    grid-column:1;width:var(--mod-w);background:#fff;display:flex;align-items:center;gap:8px;
+    padding:8px 10px;font-size:13px;font-weight:700;line-height:1.35;
+    border-bottom:1px solid var(--line);border-top:2px solid var(--line);
+    overflow:hidden;box-sizing:border-box;
+  }
+  .mod-badge{
+    width:18px;height:18px;border-radius:5px;background:var(--c);
+    color:#fff;font-size:11px;font-weight:700;flex:0 0 auto;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+
+  /* 二级：项目列 */
+  .g-projname{
+    grid-column:2;width:var(--proj-w);background:#fff;display:flex;align-items:center;gap:6px;
+    padding:0 10px;height:32px;font-size:12.5px;font-weight:600;
+    border-bottom:1px solid var(--line);box-sizing:border-box;overflow:visible;
+  }
+  .g-projname[draggable=true]{cursor:grab;user-select:none;-webkit-user-select:none;}
+  .g-projname.dragging{opacity:0.4;outline:2px dashed var(--brand);outline-offset:-2px;}
+  .g-projname.drag-over-top{border-top:3px solid var(--brand);}
+  .g-projname.drag-over-bottom{border-bottom:3px solid var(--brand);}
+  .g-modname.drag-over-mod{border-bottom:3px solid var(--brand);opacity:0.8;}
+  .g-mod-toggle{cursor:pointer;}
+  .g-mod-toggle .mod-caret{margin-left:auto;flex:0 0 auto;font-size:10px;color:var(--ink-2);transition:transform .15s ease;}
+  .g-mod-toggle.collapsed .mod-caret{transform:rotate(-90deg);}
+  .g-corner-pad{height:34px;box-sizing:border-box;border-bottom:1px solid var(--line);}
+  .g-modrow{grid-column:1/-1;position:relative;height:34px;border-bottom:1px solid var(--line);box-sizing:border-box;overflow:hidden;cursor:pointer;}
+  .g-modrow .vline,.g-modrow .today-line{z-index:1;}
+  .mod-ovbar{position:absolute;top:4px;height:26px;background:var(--c);color:#fff;border-radius:4px;font-size:11px;font-weight:600;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;box-sizing:border-box;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+  .g-projname .p-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+  .g-projname .p-info{
+    flex:0 0 auto;font-style:normal;font-size:11px;line-height:1;
+    color:#C6CDD9;cursor:help;
+  }
+  .g-projname:hover .p-info{color:var(--brand);}
+  .g-projname .p-actions{
+    flex:0 0 auto;display:none;gap:4px;margin-left:6px;
+    position:relative;z-index:20;pointer-events:auto;
+  }
+  .g-projname:hover .p-actions{display:flex;}
+  .g-projname .p-actions button{
+    background:none;border:none;cursor:pointer;font-size:12px;
+    padding:2px 4px;border-radius:3px;opacity:0.7;
+    position:relative;z-index:20;pointer-events:auto;
+  }
+  .g-projname .p-actions button:hover{opacity:1;background:rgba(0,0,0,0.05);}
+  .g-projname.mod-start{border-top:none;}
+
+  .g-track{
+    grid-column:1 / -1;position:relative;height:32px;border-bottom:1px solid var(--line);box-sizing:border-box;
+  }
+  .g-track.mod-start{border-top:none;}
+  .vline{position:absolute;top:0;bottom:0;width:1px;background:#EEF1F6;pointer-events:none;}
+
+  .bar{
+    position:absolute;top:5px;height:22px;border-radius:6px;
+    display:flex;align-items:center;padding:0 8px;
+    font-size:11px;font-weight:600;white-space:nowrap;overflow:visible;
+    cursor:default;z-index:2;border:1px solid transparent;
+  }
+  .bar .bar-prog{position:absolute;left:0;top:0;bottom:0;border-radius:6px 0 0 6px;z-index:0;}
+  .bar .bar-txt{position:relative;z-index:1;white-space:nowrap;vertical-align:middle;}
+  .bar{transition:box-shadow .15s ease,border-color .15s ease;}
+  .bar:hover{box-shadow:0 3px 10px rgba(21,32,51,.22);z-index:20;}
+  body[data-theme="soft"] .bar:hover{border-color:var(--dk);}
+  .ms{transition:transform .15s ease;}
+  .ms:hover{transform:translate(-50%,-50%) rotate(45deg) scale(1.3);}
+
+  /* 柔和（默认护眼） */
+  body[data-theme="soft"] .bar{background:var(--fill);border-color:var(--c);color:var(--dk);}
+  body[data-theme="soft"] .bar .bar-prog{background:var(--c);opacity:.18;}
+  body[data-theme="soft"] .ms{background:#fff;border:2px solid var(--ms);}
+  /* 鲜明 */
+  body[data-theme="vivid"] .bar{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 1px 2px rgba(21,32,51,.18);}
+  body[data-theme="vivid"] .bar .bar-prog{background:rgba(0,0,0,.22);}
+  body[data-theme="vivid"] .ms{background:var(--ms);border:2px solid #fff;box-shadow:0 1px 3px rgba(21,32,51,.3);}
+
+  .ms{
+    position:absolute;top:50%;width:13px;height:13px;
+    transform:translate(-50%,-50%) rotate(45deg);border-radius:3px;
+    cursor:default;z-index:2;
+  }
+  .ms-label{
+    position:absolute;top:50%;transform:translateY(-50%);
+    font-size:11px;font-weight:600;white-space:nowrap;z-index:2;pointer-events:none;
+    padding-left:9px;
+  }
+  .today-line{
+    position:absolute;top:0;bottom:0;width:0;z-index:4;pointer-events:none;
+    border-left:1.5px dashed var(--today);
+  }
+  .today-tag{
+    position:absolute;top:2px;transform:translateX(-50%);
+    background:var(--today);color:#fff;font-size:10px;line-height:1;
+    padding:2px 5px;border-radius:4px;white-space:nowrap;z-index:5;pointer-events:none;
+  }
+
+  .legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;font-size:12px;color:var(--ink-2);}
+  .legend .item{display:flex;align-items:center;gap:6px;}
+  .legend .swatch{width:14px;height:10px;border-radius:3px;}
+  .legend .diamond{width:10px;height:10px;background:var(--ms);transform:rotate(45deg);border-radius:2px;}
+  .legend .dash{width:18px;border-top:1.5px dashed var(--today);}
+
+  .empty{padding:48px 16px;text-align:center;color:var(--ink-2);}
+
+  #tooltip{
+    position:fixed;z-index:99;pointer-events:none;display:none;
+    background:#152033;color:#fff;border-radius:8px;padding:9px 13px;
+    font-size:13px;line-height:1.5;
+    box-shadow:0 6px 20px rgba(21,32,51,.25);
+  }
+  #tooltip .t-date{font-weight:700;white-space:nowrap;}
+  #tooltip .t-dur{color:#9AA7BE;font-weight:400;font-size:11px;margin-left:2px;}
+  #tooltip .t-pname{font-weight:700;font-size:12.5px;margin-bottom:4px;}
+  #tooltip .t-desc{color:#C6CFE0;font-weight:400;font-size:12px;line-height:1.55;max-width:270px;white-space:normal;}
+  #tooltip .t-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden;width:130px;}
+  #tooltip .t-prog span{display:block;height:100%;background:#7FD1B4;border-radius:3px;}
+  #tooltip .t-prog-txt{color:#9AA7BE;font-size:11px;margin-top:3px;}
+
+  footer{margin-top:18px;color:var(--ink-2);font-size:12px;text-align:center;}
+
+  @media (max-width:960px){
+    .main{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+    textarea{min-height:260px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+
+  @page{size:A4 landscape;margin:10mm;}
+  @media print{
+    body{background:#fff;}
+    .app{max-width:none;padding:0;}
+    header.top .actions,.input-card,.stats,.legend,footer,.form-section,#errors{display:none !important;}
+    .main{display:block;}
+    .card{border:none;padding:0;}
+    .gantt-layout{border:none;}
+    .gantt-scroll{overflow:visible !important;}
+    .gantt-timeline{min-width:100% !important;}
+    .gantt-inner{min-width:0 !important;grid-template-columns:repeat(var(--n,1),minmax(0,1fr)) !important;}
+    .g-year-row,.g-month-row{grid-template-columns:repeat(var(--n,1),minmax(0,1fr)) !important;}
+    .g-modname,.g-projname,.g-corner{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+    .g-modname,.g-projname,.bar,.ms,.mod-badge,.g-year,.g-month{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+    .bar,.g-track{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}
+    @page{margin:1cm;size:A4 landscape;}
+  }
+
+  .bar.completed{opacity:0.85;}
+  .bar .bar-check{position:absolute;right:-2px;top:-6px;font-size:10px;color:#2D4A3E;background:#E8F5E9;border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;}
+
+  .ms.completed{border:2px solid #2D4A3E;background:#fff !important;}
+  .ms .bar-check{position:absolute;right:-6px;top:0;transform:translateY(-50%) rotate(-45deg);font-size:10px;color:#2D4A3E;pointer-events:none;}
+</style>
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="app">
+  <header class="top">
+    <div>
+      <p class="sub" style="font-size:14px;color:var(--ink-2);">模块 → 项目 → 调研/开发/测试/上线，层次分明</p>
+    </div>
+    <div class="actions">
+      <button id="btn-theme"><i class="fa-solid fa-palette"></i> 配色：柔和</button>
+      <button id="btn-print"><i class="fa-solid fa-print"></i> 打印</button>
+      <button id="btn-pdf"><i class="fa-solid fa-file-pdf"></i> 导出PDF</button>
+      <button id="btn-excel"><i class="fa-solid fa-file-excel"></i> 导出Excel</button>
+            <button id="btn-clear"><i class="fa-solid fa-trash-can"></i> 清空</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <details class="card input-card" id="add-card">
+      <summary class="add-summary"><i class="fa-solid fa-plus"></i> 添加新日程<span class="add-hint">点击展开表单</span></summary>
+      <div class="form-box">
+        <div class="form-title">按必填项填写，添加到甘特图</div>
+        <div class="form-grid">
+          <label>
+            <span class="lbl">所属模块<span class="req">*</span></span>
+            <input type="text" id="f-module" list="mod-list" placeholder="如：FLIPOS开发">
+          </label>
+          <label>
+            <span class="lbl">项目主题<span class="req">*</span></span>
+            <input type="text" id="f-project" list="proj-list" placeholder="如：盘点流程优化">
+          </label>
+          <label>
+            <span class="lbl">项目说明<span class="tip">选填</span></span>
+            <input type="text" id="f-pdesc" placeholder="一句话说明项目方向">
+          </label>
+          <label>
+            <span class="lbl">日程内容<span class="req">*</span></span>
+            <input type="text" id="f-task" placeholder="如：调研">
+          </label>
+          <label>
+            <span class="lbl">开始月份<span class="req">*</span></span>
+            <input type="month" id="f-start">
+          </label>
+          <label>
+            <span class="lbl">结束月份<span class="tip">跨月填</span></span>
+            <input type="month" id="f-end">
+          </label>
+          <div class="field">
+            <span class="lbl">日程类型<span class="req">*</span></span>
+            <div class="radio-row">
+              <label><input type="radio" name="f-type" value="task" checked> 普通日程</label>
+              <label><input type="radio" name="f-type" value="ms"> 里程碑&#9670;</label>
+            </div>
+          </div>
+          <label>
+            <span class="lbl">进度<span class="tip">选填</span></span>
+            <input type="number" id="f-prog" min="0" max="100" placeholder="0-100">
+          </label>
+          <div class="form-actions">
+            <button class="primary" id="btn-add" type="button">添加到甘特图</button>
+            <span class="form-msg" id="form-msg"></span>
+          </div>
+        </div>
+        <datalist id="mod-list"></datalist>
+        <datalist id="proj-list"></datalist>
+      </div>
+
+      <textarea id="input" style="display:none" spellcheck="false" aria-label="日程文字输入区"></textarea>
+      <div class="errors" id="errors"></div>
+
+    </details>
+
+    <section class="card">
+      <h2><i class="fa-solid fa-chart-gantt"></i> 甘特图 <span class="hint">鼠标放到色块上看起止日期；图宽可左右拖动</span></h2>
+      <div class="gantt-layout" id="gantt-layout">
+        <div class="gantt-headwrap" id="gantt-headwrap">
+          <div class="gantt-headcorner">模块 / 项目</div>
+          <div class="gantt-headscroll" id="gantt-headscroll"><div class="gantt-headinner" id="gantt-headinner"></div></div>
+        </div>
+        <div class="gantt-bodywrap">
+          <div class="gantt-fixed" id="gantt-fixed"></div>
+          <div class="gantt-scroll" id="gantt-scroll">
+            <div class="gantt-timeline" id="gantt-timeline">
+              <div class="gantt-inner" id="gantt"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </section>
+  </main>
+
+  <footer>打印时选择「另存为 PDF」即可保存图片版</footer>
+</div>
+
+
+<div id="edit-modal" style="display:none;position:fixed;z-index:1000;inset:0;background:rgba(0,0,0,.35);">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:10px;padding:24px 28px;box-shadow:0 8px 32px rgba(0,0,0,.18);min-width:560px;max-width:90vw;max-height:80vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <h3 style="margin:0;font-size:16px;color:var(--ink);">编辑项目</h3>
+      <button id="edit-close" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--ink-2);padding:4px;"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px;color:var(--ink-2);display:block;margin-bottom:4px;">模块名称</label>
+      <input type="text" id="edit-module" style="width:100%;height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:14px;">
+    </div>
+    <div style="margin-bottom:12px;">
+      <label style="font-size:12px;color:var(--ink-2);display:block;margin-bottom:4px;">主题名称</label>
+      <input type="text" id="edit-project" style="width:100%;height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:14px;">
+    </div>
+    <div style="margin-bottom:16px;">
+      <label style="font-size:12px;color:var(--ink-2);display:block;margin-bottom:4px;">项目说明</label>
+      <input type="text" id="edit-desc" style="width:100%;height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:14px;" placeholder="可选，鼠标放项目名上可查看">
+    </div>
+    <div style="border-top:1px solid var(--line);padding-top:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:13px;font-weight:600;color:var(--ink);">日程内容</span>
+        <button id="edit-add-task" style="background:none;border:1px solid var(--brand);border-radius:4px;color:var(--brand);cursor:pointer;font-size:11px;padding:2px 8px;"><i class="fa-solid fa-plus"></i> 新增</button>
+      </div>
+      <div id="edit-tasks-list"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+      <button id="edit-delete-proj" style="padding:6px 16px;border:1px solid #E0706A;border-radius:6px;background:#fff;color:#E0706A;cursor:pointer;font-size:13px;"><i class="fa-solid fa-trash-can"></i> 删除项目</button>
+      <button id="edit-save" style="padding:6px 16px;border:none;border-radius:6px;background:var(--brand);color:#fff;cursor:pointer;font-size:13px;">保存</button>
+    </div>
+  </div>
+</div>
+
+<div id="complete-modal" style="display:none;position:fixed;z-index:1000;inset:0;background:rgba(0,0,0,.35);">
+  <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:10px;padding:24px 28px;box-shadow:0 8px 32px rgba(0,0,0,.18);min-width:320px;">
+    <h3 style="margin:0 0 16px;font-size:16px;color:var(--ink);">标注实际完成日期</h3>
+    <p id="complete-task-name" style="margin:0 0 12px;font-size:13px;color:var(--ink-2);"></p>
+    <input type="date" id="complete-date-input" style="width:100%;height:36px;border:1px solid var(--line);border-radius:6px;padding:0 10px;font-size:14px;">
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;">
+      <button id="complete-cancel" style="padding:6px 16px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:13px;">取消</button>
+      <button id="complete-clear" style="padding:6px 16px;border:1px solid #E0706A;border-radius:6px;background:#fff;color:#E0706A;cursor:pointer;font-size:13px;">清除完成</button>
+      <button id="complete-ok" style="padding:6px 16px;border:none;border-radius:6px;background:var(--brand);color:#fff;cursor:pointer;font-size:13px;">确认</button>
+    </div>
+  </div>
+</div>
+<div id="tooltip" role="tooltip"></div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Override: load data from API instead of SAMPLE
+// --- API helpers (global scope for IIFE access) ---
+  async function apiGet(url) {
+    const r = await fetch(url, {credentials:'same-origin'});
+    return r.json();
+  }
+  async function apiPost(url, data) {
+    const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body:JSON.stringify(data)});
+    if(!r.ok){var t=await r.text(); throw new Error('POST '+url+' 失败: '+r.status+' '+t.substring(0,60));}
+    return r.json();
+  }
+  async function apiPut(url, data) {
+    const r = await fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body:JSON.stringify(data)});
+    if(!r.ok){var t=await r.text(); throw new Error('PUT '+url+' 失败: '+r.status+' '+t.substring(0,60));}
+    return r.json();
+  }
+  async function apiDel(url) {
+    const r = await fetch(url, {method:'DELETE', credentials:'same-origin'});
+    if(!r.ok){var t=await r.text(); throw new Error('DELETE '+url+' 失败: '+r.status+' '+t.substring(0,60));}
+    return r.json();
+  }
+
+  // --- Convert DB data to text format (same as original SAMPLE format) ---
+  function dataToText(modules, projects, tasks) {
+    let lines = [];
+    // Build lookup
+    let projMap = {};
+    projects.forEach(p => { projMap[p.id] = p; });
+    
+    modules.forEach(mod => {
+      lines.push('# ' + mod.name);
+      let modProjects = projects.filter(p => p.module_id === mod.id);
+      modProjects.forEach(proj => {
+        let projLine = '## ' + proj.name;
+        if (proj.description) projLine += ' | ' + proj.description;
+        lines.push(projLine);
+        let projTasks = tasks.filter(t => t.project_id === proj.id);
+        projTasks.forEach(task => {
+          if (task.is_milestone) {
+            lines.push('* ' + task.name + ' | ' + task.start_date);
+          } else {
+            let taskLine = task.name + ' | ' + task.start_date;
+            if (task.end_date) taskLine += ' | ' + task.end_date;
+            if (task.progress > 0) taskLine += ' | ' + task.progress;
+            lines.push(taskLine);
+          }
+        });
+        lines.push('');
+      });
+      lines.push('');
+    });
+    return lines.join('\n').trim();
+  }
+
+  // --- Convert text format to DB data structure ---
+  function textToData(text) {
+    // Use the original parse function to get structured data
+    // then convert to DB format
+    let modules = [];
+    let projects = [];
+    let tasks = [];
+    let currentMod = null;
+    let currentProj = null;
+    let modOrder = 0;
+    let projOrder = 0;
+    let taskOrder = 0;
+    let colorIdx = 0;
+    
+    text.split('\n').forEach(line => {
+      line = line.trim();
+      if (!line || line.startsWith('//')) return;
+      
+      if (line.startsWith('# ')) {
+        currentMod = {name: line.substring(2).trim(), color_index: colorIdx % 8, sort_order: modOrder++, projects: []};
+        modules.push(currentMod);
+        colorIdx++;
+        projOrder = 0;
+      } else if (line.startsWith('## ')) {
+        if (!currentMod) return;
+        let parts = line.substring(3).split('|').map(s => s.trim());
+        currentProj = {name: parts[0], description: parts[1] || '', sort_order: projOrder++, tasks: []};
+        currentMod.projects.push(currentProj);
+        taskOrder = 0;
+      } else if (line.startsWith('* ')) {
+        if (!currentProj) return;
+        let parts = line.substring(2).split('|').map(s => s.trim());
+        currentProj.tasks.push({
+          name: parts[0], 
+          start_date: parts[1] || '', 
+          end_date: parts[1] || '',
+          is_milestone: 1, 
+          progress: 0, 
+          sort_order: taskOrder++
+        });
+      } else {
+        if (!currentProj) return;
+        let parts = line.split('|').map(s => s.trim());
+        let name = parts[0] || '';
+        let start = parts[1] || '';
+        let end = parts[2] || start;
+        let prog = parseInt(parts[3]) || 0;
+        // If parts[2] is a pure number (progress), shift: it's not a date
+        if(parts[2] && /^\d{1,3}$/.test(parts[2]) && parseInt(parts[2])<=100 && !/\d{2,4}年/.test(parts[2])){
+          end=start; prog=parseInt(parts[2])||0;
+        }
+        currentProj.tasks.push({
+          name, start_date: start, end_date: end,
+          is_milestone: 0, progress: prog, sort_order: taskOrder++
+        });
+      }
+    });
+    
+    return {modules, projects, tasks};
+  }
+
+  // --- Save data to API ---
+  async function saveToApi() {
+    var text = document.getElementById('input').value;
+    var data = textToData(text);
+    await apiPost('/work-mgmt/gantt/api/batch-save', data);
+  }
+
+  // --- Load data from API on startup ---
+  async function loadFromApi() {
+    const [modResp, projResp, taskResp] = await Promise.all([
+      apiGet('/work-mgmt/gantt/api/modules'),
+      apiGet('/work-mgmt/gantt/api/projects'),
+      apiGet('/work-mgmt/gantt/api/tasks')
+    ]);
+    if (modResp.success && projResp.success && taskResp.success) {
+      window.currentApiTasks = taskResp.data; window.apiModulesData = modResp.data; window.apiProjectsData = projResp.data;
+      const text = dataToText(modResp.data, projResp.data, taskResp.data);
+      if (text) {
+        document.getElementById('input').value = text;
+      }
+    }
+  }
+
+  // --- Now run the original script ---
+(function(){
+  "use strict";
+
+  // 配色方案：基于 PANTONE 色号
+  var PALETTE = [
+    {c:'#9E1B34', fill:'#F5E6E9', dk:'#7A1529'},  // 红色 PANTONE 202C
+    {c:'#525252', fill:'#EEEEEE', dk:'#3A3A3A'},  // 灰色 PANTONE 425C
+    {c:'#C9A96E', fill:'#F5EDE0', dk:'#A8894E'},  // 牛皮纸 PANTONE 7502U
+    {c:'#8B7355', fill:'#EDE7DD', dk:'#6B5640'},  // 棕色
+    {c:'#6B7B8C', fill:'#E8EDF1', dk:'#4E5E6E'},  // 蓝灰
+    {c:'#A0522D', fill:'#F5E6E0', dk:'#804020'},  // 赭石
+    {c:'#556B2F', fill:'#EAF0E4', dk:'#3E4F22'},  // 橄榄绿
+    {c:'#4A5568', fill:'#E9ECF0', dk:'#2D3748'}   // 深灰蓝
+  ];
+
+  var SAMPLE =
+"// 在左侧表单按必填项填写，点「添加到甘特图」即可；也可以直接改这里的文字。\n"+
+"// 结构：# 模块（一级） → ## 项目（二级） → 普通行=色块（文字显示在色块上），* 开头=里程碑\n"+
+"\n"+
+"# FLIPOS开发\n"+
+"## POS自动登出 | 收银终端长时间无操作自动登出，按业务影响严重程度优先开发\n"+
+"开发 | 26年9月\n"+
+"## 效期与发票红冲 | 优化门店效期管理与发票红冲流程\n"+
+"开发 | 26年10月\n"+
+"## 外卖账单与宁盾对接 | 打通外卖账单自动核对，并接入宁盾身份认证\n"+
+"开发 | 26年11月\n"+
+"## 私有化部署 | 系统私有化环境搭建、服务迁移与上线验证\n"+
+"基础环境搭建 | 26年9月 | 27年5月\n"+
+"服务迁移 | 27年6月 | 27年11月\n"+
+"* UAT测试 | 27年12月\n"+
+"\n"+
+"# 餐厅数字化改革\n"+
+"## 问题闭环平台 | 搭建系统问题闭环管理平台，把控各类问题解决进展、高效追踪\n"+
+"搭建上线 | 26年9月\n"+
+"## 日程管理平台 | 业务问题类/周期性工作/任务类/专项的闭环日程统一管理\n"+
+"搭建上线 | 26年10月\n"+
+"## 营销管理台账 | 营销事项系统化管理与到期提示\n"+
+"搭建上线 | 26年10月\n"+
+"## 广告管理台账 | 广告投放系统化管理与到期提示\n"+
+"搭建上线 | 27年1月\n"+
+"\n"+
+"# 餐厅业务系统优化\n"+
+"## 商品管理打通 | 从研发到计划跨科室信息化串联，提升协同效率与准确性\n"+
+"测试 | 26年9月\n"+
+"全面切换 | 26年11月\n"+
+"## 盘点流程优化 | 协同料理采购室优化盘点流程，盘盈亏比由 1.79% 降至 1.5%\n"+
+"调研 | 26年10月\n"+
+"测试 | 26年11月\n"+
+"上线 | 26年12月\n"+
+"* 项目关闭 | 27年2月\n"+
+"## 采购成本看板 | 整合采购单据数据，建立采购成本监测看板\n"+
+"* 看板上线 | 26年11月\n"+
+"## 效期管理优化 | 替代现有标签秤，整合餐饮三业态门店效期管理\n"+
+"* 优化上线 | 27年2月\n";
+
+  var $input=document.getElementById('input'),
+      $gantt=document.getElementById('gantt'),
+      $errors=document.getElementById('errors'),
+      $tooltip=document.getElementById('tooltip'),
+      $legend=document.getElementById('legend'),
+      $btnTheme=document.getElementById('btn-theme'),
+      $formMsg=document.getElementById('form-msg');
+  
+  var currentModules=[]; // 存储当前解析的模块数据，用于导出
+  var currentApiTasks=window.currentApiTasks||[]; // 存储API返回的任务数据（含actual_completion_date）
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function pad(n){return (n<10?'0':'')+n;}
+  function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function lastDay(y,m){return new Date(y,m,0).getDate();}
+  function dayDiff(a,b){return Math.round((b-a)/86400000);}
+  function mSpan(s,e){return (e.getFullYear()-s.getFullYear())*12+(e.getMonth()-s.getMonth())+1;}
+  function fmtMonth(d){return d.getFullYear()+'年'+(d.getMonth()+1)+'月';}
+
+  function parseDate(raw, isEnd, ctxYear){
+    if(raw==null) return null;
+    var s=String(raw).trim().replace(/[号日]\s*$/,'').replace(/\s*(之前|以前|前|底|末|截止|左右)\s*$/,'');
+    var m,y,mo,da,hadDay=false;
+    if((m=s.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})(?:\s*[-/.月]\s*(\d{1,2}))?/))){
+      y=+m[1];mo=+m[2];da=m[3]?+m[3]:null;
+    }else if((m=s.match(/^(\d{2})\s*年\s*(\d{1,2})\s*(?:月\s*(\d{1,2}))?/))){
+      y=2000+(+m[1]);mo=+m[2];da=m[3]?+m[3]:null;
+    }else if((m=s.match(/^(\d{1,2})\s*月\s*(\d{1,2})?/))){
+      y=ctxYear;mo=+m[1];da=m[2]?+m[2]:null;
+    }else return null;
+    if(!y||!mo||mo<1||mo>12) return null;
+    if(da!=null) hadDay=true; else da=isEnd?lastDay(y,mo):1;
+    var d=new Date(y,mo-1,da);
+    if(d.getFullYear()!==y||d.getMonth()!==mo-1||d.getDate()!==da) return null;
+    return {date:d, hadDay:hadDay};
+  }
+
+  function parseSchedule(text){
+    var errors=[];
+    var modules=[];
+    var curModule=null, curProject=null;
+    var ctxYear=new Date().getFullYear();
+
+    function ensureModule(){
+      if(!curModule){curModule={name:'未分组',projects:[]};modules.push(curModule);}
+      return curModule;
+    }
+    function ensureProject(){
+      ensureModule();
+      if(!curProject){curProject={name:'',tasks:[]};curModule.projects.push(curProject);}
+      return curProject;
+    }
+
+    text.split(/\r?\n/).forEach(function(raw,i){
+      var lineNo=i+1;
+      var line=raw.trim();
+      if(!line||line.indexOf('//')===0) return;
+
+      if(/^#{2,}\s*/.test(line)){
+        var pRest=line.replace(/^#{2,}\s*/,'').trim();
+        var pSeg=pRest.split(/[|｜]/).map(function(x){return x.trim();});
+        var pName=pSeg[0], pDesc=pSeg[1]||'';
+        if(pName){ensureModule();curProject={name:pName,desc:pDesc,tasks:[]};curModule.projects.push(curProject);}
+        return;
+      }
+      if(/^#\s*/.test(line)){
+        var mName=line.replace(/^#\s*/,'').trim();
+        if(mName){
+          // 查找是否已有同名模块
+          var existingMod=null;
+          for(var k=0;k<modules.length;k++){
+            if(modules[k].name===mName){existingMod=modules[k];break;}
+          }
+          if(existingMod){
+            curModule=existingMod; // 合并到现有模块
+          }else{
+            curModule={name:mName,projects:[]};
+            modules.push(curModule);
+          }
+          curProject=null;
+        }
+        return;
+      }
+
+      var isMs=/^[*◆◇★]/.test(line);
+      var body=line.replace(/^[*◆◇★]\s*/,'');
+      var parts=body.split(/[|｜]/).map(function(p){return p.trim();}).filter(function(p){return p!=='';});
+      if(parts.length<2){
+        parts=body.split(/\t|\s{2,}|　{2,}/).map(function(p){return p.trim();}).filter(Boolean);
+      }
+      var taskName=parts[0];
+      if(!taskName){errors.push('第 '+lineNo+' 行：缺少日程内容');return;}
+
+      var sRes=parseDate(parts[1],false,ctxYear);
+      if(!sRes){errors.push('第 '+lineNo+' 行「'+taskName+'」：开始日期看不懂（'+(parts[1]||'空')+'）');return;}
+      ctxYear=sRes.date.getFullYear();
+
+      var start=sRes.date,end=null,progress=null;
+      var mod=ensureModule(),proj=ensureProject();
+
+      if(isMs){
+        var mRes=parseDate(parts[1],true,ctxYear);
+        end=mRes.date;start=new Date(end);
+      }else{
+        if(parts[2]){
+          var eRes=parseDate(parts[2],true,ctxYear);
+          if(!eRes){errors.push('第 '+lineNo+' 行「'+taskName+'」：结束日期看不懂（'+parts[2]+'）');return;}
+          end=eRes.date;ctxYear=end.getFullYear();
+        }else{
+          end=sRes.hadDay?new Date(start):new Date(start.getFullYear(),start.getMonth()+1,0);
+        }
+        if(parts[3]!=null){
+          var pv=parseInt(parts[3],10);
+          if(!isNaN(pv)) progress=Math.max(0,Math.min(100,pv));
+        }
+      }
+      if(end<start){errors.push('第 '+lineNo+' 行「'+taskName+'」：结束日期早于开始日期了');return;}
+
+      proj.tasks.push({name:taskName,module:mod.name,project:proj.name,
+        start:start,end:end,milestone:isMs,progress:progress});
+    });
+
+    modules=modules
+      .map(function(m){m.projects=m.projects.filter(function(p){return p.tasks.length>0;});return m;})
+      .filter(function(m){return m.projects.length>0;});
+    return {modules:modules,errors:errors};
+  }
+
+  function showErrors(errors){
+    if(!errors.length){$errors.classList.remove('show');$errors.innerHTML='';return;}
+    $errors.classList.add('show');
+    $errors.innerHTML='⚠ 有 '+errors.length+' 行没看懂，已跳过（不影响其他行出图）：<br>'+errors.map(esc).join('<br>');
+  }
+
+  // Excel 导出功能（Excel XML 格式，支持样式）
+  function exportToExcel(){
+    if(!currentModules||currentModules.length===0){
+      alert('请先生成甘特图！');
+      return;
+    }
+    
+    // Excel XML 模板
+    var xml='<?xml version="1.0" encoding="UTF-8"?>\n';
+    xml+='<?mso-application progid="Excel.Sheet"?>\n';
+    xml+='<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"\n';
+    xml+=' xmlns:o="urn:schemas-microsoft-com:office:office"\n';
+    xml+=' xmlns:x="urn:schemas-microsoft-com:office:excel"\n';
+    xml+=' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"\n';
+    xml+=' xmlns:html="http://www.w3.org/TR/REC-html40">\n';
+    
+    // 样式定义
+    xml+='<Styles>\n';
+    xml+='  <Style ss:ID="Default" ss:Name="Normal">\n';
+    xml+='    <Font ss:FontName="微软雅黑" ss:Size="10"/>\n';
+    xml+='  </Style>\n';
+    xml+='  <Style ss:ID="Header">\n';
+    xml+='    <Font ss:FontName="微软雅黑" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>\n';
+    xml+='    <Interior ss:Color="#4472C4" ss:Pattern="Solid"/>\n';
+    xml+='    <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>\n';
+    xml+='    <Borders>\n';
+    xml+='      <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n';
+    xml+='    </Borders>\n';
+    xml+='  </Style>\n';
+    xml+='  <Style ss:ID="Module">\n';
+    xml+='    <Font ss:FontName="微软雅黑" ss:Size="10" ss:Bold="1"/>\n';
+    xml+='    <Interior ss:Color="#D6E4F0" ss:Pattern="Solid"/>\n';
+    xml+='    <Alignment ss:Vertical="Center"/>\n';
+    xml+='  </Style>\n';
+    xml+='  <Style ss:ID="Project">\n';
+    xml+='    <Font ss:FontName="微软雅黑" ss:Size="10" ss:Bold="1"/>\n';
+    xml+='    <Alignment ss:Vertical="Center"/>\n';
+    xml+='  </Style>\n';
+    xml+='  <Style ss:ID="Task">\n';
+    xml+='    <Font ss:FontName="微软雅黑" ss:Size="10"/>\n';
+    xml+='    <Alignment ss:Vertical="Center"/>\n';
+    xml+='  </Style>\n';
+    xml+='  <Style ss:ID="Date">\n';
+    xml+='    <Font ss:FontName="微软雅黑" ss:Size="10"/>\n';
+    xml+='    <NumberFormat ss:Format="yyyy-mm-dd"/>\n';
+    xml+='    <Alignment ss:Horizontal="Center"/>\n';
+    xml+='  </Style>\n';
+    xml+='  <Style ss:ID="Progress">\n';
+    xml+='    <Font ss:FontName="微软雅黑" ss:Size="10"/>\n';
+    xml+='    <Alignment ss:Horizontal="Center"/>\n';
+    xml+='  </Style>\n';
+    xml+='</Styles>\n';
+    
+    xml+='<Worksheet ss:Name="甘特图数据">\n';
+    xml+='<Table>\n';
+    
+    // 列宽定义
+    xml+='<Column ss:Width="120"/>';// 模块
+    xml+='<Column ss:Width="150"/>';// 项目主题
+    xml+='<Column ss:Width="200"/>';// 项目说明
+    xml+='<Column ss:Width="180"/>';// 日程内容
+    xml+='<Column ss:Width="100"/>';// 开始时间
+    xml+='<Column ss:Width="100"/>';// 结束时间
+    xml+='<Column ss:Width="80"/>';// 进度
+    xml+='<Column ss:Width="120"/>';// 实际完成日期
+    
+    // 表头
+    xml+='<Row ss:Height="25">\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">模块</Data></Cell>\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">项目主题</Data></Cell>\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">项目说明</Data></Cell>\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">日程内容</Data></Cell>\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">开始时间</Data></Cell>\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">结束时间</Data></Cell>\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">进度</Data></Cell>\n';
+    xml+='  <Cell ss:StyleID="Header"><Data ss:Type="String">实际完成日期</Data></Cell>\n';
+    xml+='</Row>\n';
+    
+    // 数据行
+    currentModules.forEach(function(mod){
+      mod.projects.forEach(function(proj){
+        if(proj.tasks.length===0){
+          // 没有日程的项目也导出
+          xml+='<Row ss:Height="20">\n';
+          xml+='  <Cell ss:StyleID="Module"><Data ss:Type="String">'+escXml(mod.name)+'</Data></Cell>\n';
+          xml+='  <Cell ss:StyleID="Project"><Data ss:Type="String">'+escXml(proj.name)+'</Data></Cell>\n';
+          xml+='  <Cell ss:StyleID="Project"><Data ss:Type="String">'+escXml(proj.desc||'')+'</Data></Cell>\n';
+          xml+='  <Cell ss:StyleID="Project"><Data ss:Type="String"></Data></Cell>\n';
+          xml+='  <Cell ss:StyleID="Project"><Data ss:Type="String"></Data></Cell>\n';
+          xml+='  <Cell ss:StyleID="Project"><Data ss:Type="String"></Data></Cell>\n';
+          xml+='  <Cell ss:StyleID="Project"><Data ss:Type="String"></Data></Cell>\n';
+                    xml+='  <Cell ss:StyleID="Project"><Data ss:Type="String"></Data></Cell>\n';
+xml+='</Row>\n';
+        }else{
+          proj.tasks.forEach(function(task){
+            var startStr=task.start?fmtDate(task.start):'';
+            var endStr=task.end?fmtDate(task.end):'';
+            var progStr=task.progress!=null?task.progress+'%':'';
+            xml+='<Row ss:Height="20">\n';
+            xml+='  <Cell ss:StyleID="Module"><Data ss:Type="String">'+escXml(mod.name)+'</Data></Cell>\n';
+            xml+='  <Cell ss:StyleID="Task"><Data ss:Type="String">'+escXml(proj.name)+'</Data></Cell>\n';
+            xml+='  <Cell ss:StyleID="Task"><Data ss:Type="String">'+escXml(proj.desc||'')+'</Data></Cell>\n';
+            xml+='  <Cell ss:StyleID="Task"><Data ss:Type="String">'+escXml(task.name)+'</Data></Cell>\n';
+            xml+='  <Cell ss:StyleID="Date"><Data ss:Type="String">'+escXml(startStr)+'</Data></Cell>\n';
+            xml+='  <Cell ss:StyleID="Date"><Data ss:Type="String">'+escXml(endStr)+'</Data></Cell>\n';
+            xml+='  <Cell ss:StyleID="Progress"><Data ss:Type="String">'+escXml(progStr)+'</Data></Cell>\n';
+            xml+='  <Cell ss:StyleID="Date"><Data ss:Type="String">'+escXml(task.actual_completion_date||'')+'</Data></Cell>\n';
+            xml+='</Row>\n';
+          });
+        }
+      });
+    });
+    
+    xml+='</Table>\n';
+    xml+='</Worksheet>\n';
+    xml+='</Workbook>\n';
+    
+    // 创建 Blob 并下载
+    var blob=new Blob([xml],{type:'application/vnd.ms-excel'});
+    var link=document.createElement('a');
+    var url=URL.createObjectURL(blob);
+    link.setAttribute('href',url);
+    link.setAttribute('download','甘特图数据_'+new Date().toISOString().slice(0,10)+'.xls');
+    link.style.display='none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    
+    $formMsg.textContent='✅ 已导出 Excel 文件';
+    $formMsg.style.color='var(--ok)';
+    setTimeout(function(){$formMsg.textContent='';},3000);
+  }
+  
+  // XML 转义
+  function escXml(s){
+    if(!s) return '';
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  
+  // 日期格式化
+  function fmtDate(d){
+    if(!d) return '';
+    return d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')+'-'+d.getDate().toString().padStart(2,'0');
+  }
+
+  function render(){
+    var res=parseSchedule($input.value);
+    showErrors(res.errors);
+    var modules=res.modules;
+    currentModules=modules; // 保存数据供导出使用
+    // Merge IDs from API data
+    if(window.apiModulesData){
+      modules.forEach(function(m){
+        var am=window.apiModulesData.find(function(x){return x.name===m.name;});
+        if(!am) return;
+        m.id=am.id;
+        m.projects.forEach(function(p){
+          var ap=window.apiProjectsData?window.apiProjectsData.find(function(x){return x.name===p.name&&x.module_id===am.id;}):null;
+          if(ap) p.id=ap.id;
+        });
+      });
+    }
+    var all=[];
+    modules.forEach(function(m){m.projects.forEach(function(p){p.tasks.forEach(function(t){t._projDesc=p.description||'';t._projName=p.name;t._modName=m.name;all.push(t);});});});
+    // Merge actual_completion_date from API data
+    currentApiTasks=window.currentApiTasks||[];
+    if(currentApiTasks&&currentApiTasks.length){
+      all.forEach(function(t){
+        for(var k=0;k<currentApiTasks.length;k++){
+          var at=currentApiTasks[k];
+          if(at.name===t.name && monthFromText(at.start_date)===monthFromText(t.start)){
+            t.actual_completion_date=at.actual_completion_date;
+            t.id=at.id;
+            break;
+          }
+        }
+      });
+    }
+
+    // 表单下拉候选
+    var modList=document.getElementById('mod-list');
+    var projList=document.getElementById('proj-list');
+    modList.innerHTML=modules.map(function(m){return '<option value="'+esc(m.name)+'">';}).join('');
+    var pOpts=[];
+    modules.forEach(function(m){m.projects.forEach(function(p){pOpts.push(p.name);});});
+    projList.innerHTML=pOpts.map(function(n){return '<option value="'+esc(n)+'">';}).join('');
+
+    if(!all.length){
+      $gantt.style.removeProperty('--n');
+      document.getElementById('gantt-fixed').innerHTML='';
+      document.getElementById('gantt-headinner').innerHTML='';
+      $gantt.innerHTML='<div class="empty" style="grid-column:1/-1">用左上方表单添加第一条日程吧～<br>（模块、项目、日程内容、开始月份为必填）</div>';
+      $legend.innerHTML='';
+      return;
+    }
+
+    var minD=new Date(Math.min.apply(null,all.map(function(t){return +t.start;})));
+    var maxD=new Date(Math.max.apply(null,all.map(function(t){return +t.end;})));
+    var rangeStart=new Date(minD.getFullYear(),minD.getMonth(),1);
+    var rangeEnd=new Date(maxD.getFullYear(),maxD.getMonth()+1,0);
+    var totalDays=dayDiff(rangeStart,rangeEnd)+1;
+
+    var months=[];
+    var c=new Date(rangeStart);
+    while(c<=rangeEnd){months.push(new Date(c));c.setMonth(c.getMonth()+1);}
+    var years=[];
+    months.forEach(function(m){
+      var y=m.getFullYear(),last=years[years.length-1];
+      if(last&&last.year===y) last.count++; else years.push({year:y,count:1});
+    });
+
+    function pct(d){return dayDiff(rangeStart,d)/totalDays*100;}
+
+    var today=new Date();
+    today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    var showToday=today>=rangeStart&&today<=rangeEnd;
+    var todayPct=showToday?pct(today):-1;
+    var todayLine=showToday?'<div class="today-line" style="left:'+todayPct+'%"></div>':'';
+    var todayTag=showToday?'<div class="today-tag" style="left:'+todayPct+'%">今天</div>':'';
+
+    var vlines='';
+    for(var k=1;k<months.length;k++){
+      var bd=new Date(months[k].getFullYear(),months[k].getMonth(),1);
+      vlines+='<div class="vline" style="left:'+pct(bd)+'%"></div>';
+    }
+
+    // 左侧固定列 HTML（表头已独立为吸顶行）
+    var fixedHtml='';
+    // 右侧时间轴 HTML
+    var headerHtml='';
+    headerHtml+='<div class="g-year-row">';
+    years.forEach(function(y){
+      headerHtml+='<div class="g-year" style="grid-column:span '+y.count+'">'+y.year+' 年</div>';
+    });
+    headerHtml+='</div>';
+    headerHtml+='<div class="g-month-row">';
+    months.forEach(function(m){
+      headerHtml+='<div class="g-month">'+(m.getMonth()+1)+'月</div>';
+    });
+    headerHtml+='</div>';
+
+    var tracksHtml='';
+    var tagPlaced=false;
+
+    var r0=1; // 当前模块起始行（左右两侧同步；所有行显式行号，杜绝自动放置错位）
+    modules.forEach(function(mod,mi){
+      var color=PALETTE[mi%PALETTE.length];
+      var cv='--c:'+color.c+';--fill:'+color.fill+';--dk:'+color.dk+';';
+      var nRows=mod.projects.length;
+      var collapsed=!!(window.__ganttCollapsed&&window.__ganttCollapsed[mod.name]);
+
+      // 一级模块名（展开=横跨全部项目行，与原版一致；收起=占1行）
+      fixedHtml+='<div class="g-modname g-mod-toggle'+(collapsed?' collapsed':'')+'" data-mod="'+esc(mod.name)+'" data-mod-id="'+(mod.id||'')+'" style="grid-column:1;grid-row:'+r0+' / span '+(collapsed?1:nRows)+';background:'+color.fill+'33;border-top-color:'+color.c+';" onclick="toggleMod(this)">'+
+        '<span class="mod-badge" style="--c:'+color.c+'">'+(mi+1)+'</span><span>'+esc(mod.name)+'</span><i class="fa-solid fa-chevron-down mod-caret"></i></div>';
+
+      if(collapsed){
+        // 收起：项目行折叠为一行概览条，横贯模块起止月份
+        var mAll=[];
+        mod.projects.forEach(function(p){p.tasks.forEach(function(t){mAll.push(t);});});
+        var mS=new Date(Math.min.apply(null,mAll.map(function(t){return +t.start;})));
+        var mE=new Date(Math.max.apply(null,mAll.map(function(t){return +t.end;})));
+        var ovL=pct(mS), ovW=dayDiff(mS,new Date(+mE+86400000))/totalDays*100;
+        var modInner=vlines+todayLine;
+        if(!tagPlaced&&showToday){modInner+=todayTag;tagPlaced=true;}
+        modInner+='<div class="mod-ovbar" style="left:'+ovL+'%;width:'+ovW+'%">'+mod.projects.length+'项目 · '+mAll.length+'日程</div>';
+        tracksHtml+='<div class="g-modrow" title="点击展开模块" data-mod="'+esc(mod.name)+'" style="background:'+color.fill+'2E;'+cv+'" onclick="toggleMod(this)">'+modInner+'</div>';
+        r0+=1;
+      }
+
+      if(!collapsed) mod.projects.forEach(function(p,pi){
+        var startCls=pi===0?' mod-start':'';
+        // 二级项目名
+        var infoIcon = p.desc ? '<i class="p-info" data-proj-info="1">ⓘ</i>' : '';
+        // 添加编辑和删除按钮（直接绑定 onclick）
+        var actionBtns = '<span class="p-actions"><button class="p-edit" data-mod="'+esc(mod.name)+'" data-proj="'+esc(p.name)+'" data-mod-id="'+(mod.id||'')+'" data-proj-id="'+(p.id||'')+'" title="编辑" onclick="editProject(this)"><i class="fa-solid fa-pen-to-square"></i></button><button class="p-del" data-mod="'+esc(mod.name)+'" data-proj="'+esc(p.name)+'" title="删除" onclick="deleteProject(this)"><i class="fa-solid fa-trash-can"></i></button></span>';
+        fixedHtml+='<div class="g-projname'+startCls+'" draggable="true" style="grid-column:2;grid-row:'+(r0+pi)+';" data-pname="'+esc(p.name)+'" data-pdesc="'+esc(p.desc||'')+'" data-mod="'+esc(mod.name)+'" data-mod-id="'+(mod.id||'')+'" data-proj-id="'+(p.id||'')+'">'+
+          '<span class="p-name" title="'+esc(p.name)+'">'+esc(p.name)+'</span>'+infoIcon+actionBtns+'</div>';
+
+        var inner=vlines+todayLine;
+        if(!tagPlaced&&showToday){inner+=todayTag;tagPlaced=true;}
+        p.tasks.forEach(function(t){
+          var idx=all.indexOf(t);
+          if(t.milestone){
+            var msCls='ms'+(t.actual_completion_date?' completed':'');
+            inner+='<div class="'+msCls+'" data-i="'+idx+'" style="left:'+pct(t.start)+'%">'+(t.actual_completion_date?'<i class="fa-solid fa-check bar-check"></i>':'')+'</div>';
+            inner+='<span class="ms-label" style="left:'+pct(t.start)+'%;color:'+color.dk+'">'+esc(t.name)+'</span>';
+          }else{
+            var lp=pct(t.start);
+            var wp=dayDiff(t.start,new Date(+t.end+86400000))/totalDays*100;
+            var barCls='bar'+(t.actual_completion_date?' completed':'');
+            var barChk=t.actual_completion_date?'<i class="fa-solid fa-check bar-check"></i>':'';
+            inner+='<div class="'+barCls+'" data-i="'+idx+'" style="left:'+lp+'%;width:'+wp+'%;'+cv+'">'+
+              (t.progress!=null?'<span class="bar-prog" style="width:'+t.progress+'%"></span>':'')+
+              '<span class="bar-txt">'+esc(t.name)+'</span>'+barChk+'</div>';
+          }
+        });
+        tracksHtml+='<div class="g-track'+startCls+'" style="grid-column:1/-1;grid-row:'+(r0+pi)+';background:'+color.fill+'2E">'+inner+'</div>';
+      });
+      r0+=nRows;
+    });
+
+    $gantt.style.setProperty('--n',months.length);
+    document.getElementById('gantt-fixed').innerHTML=fixedHtml;
+    document.getElementById('gantt-scroll').style.setProperty('--n',months.length);
+    // 表头（年份行+月份行）写入吸顶行
+    var $headInner=document.getElementById('gantt-headinner');
+    $headInner.style.setProperty('--n',months.length);
+    $headInner.innerHTML=headerHtml;
+    // 重新构建 timeline：色块行
+    var $timeline=document.getElementById('gantt-timeline');
+    $timeline.style.setProperty('--n',months.length);
+    $timeline.innerHTML='<div class="gantt-inner" id="gantt"></div>';
+    $gantt=document.getElementById('gantt');
+    $gantt.innerHTML=tracksHtml;
+
+    var lh=modules.map(function(m,mi){
+      var color=PALETTE[mi%PALETTE.length];
+      return '<span class="item"><span class="swatch" style="background:'+color.c+'"></span>'+esc(m.name)+'</span>';
+    });
+    lh.push('<span class="item"><span class="diamond"></span>里程碑 / 截止点</span>');
+    if(showToday) lh.push('<span class="item"><span class="dash"></span>今天</span>');
+    $legend.innerHTML=lh.join('');
+
+    // 打开页面时默认定位到当前月（历史月份向左滑动查看；动态取系统当前月，非写死）
+    if(!window.__ganttLocated){
+      window.__ganttLocated=true;
+      try{
+        var gs=document.getElementById('gantt-scroll');
+        var now=new Date(), ny=now.getFullYear(), nm=now.getMonth();
+        var idx=-1;
+        for(var li=0;li<months.length;li++){
+          if(months[li].getFullYear()===ny&&months[li].getMonth()===nm){idx=li;break;}
+        }
+        if(idx<0){
+          var cm=new Date(ny,nm,1);
+          idx=(cm>months[months.length-1])?months.length-1:0;
+        }
+        if(idx>0&&gs){
+          var mh=document.querySelectorAll('#gantt-headinner .g-month')[idx];
+          if(mh){
+            var sr=gs.getBoundingClientRect();
+            gs.scrollLeft=mh.getBoundingClientRect().left - sr.left + gs.scrollLeft;
+          }
+        }
+      }catch(e){}
+    }
+    var ghs=document.getElementById('gantt-headscroll');
+    if(ghs) ghs.scrollLeft=gs.scrollLeft;
+
+    $gantt.querySelectorAll('.bar,.ms').forEach(function(el){
+      var t=all[+el.getAttribute('data-i')];
+      el.style.cursor='pointer';
+      el.addEventListener('click',function(e){
+        e.stopPropagation();
+        var modal=document.getElementById('complete-modal');
+        document.getElementById('complete-task-name').textContent=t.name;
+        document.getElementById('complete-date-input').value=t.actual_completion_date||'';
+        modal.style.display='block';
+        modal._taskId=t.id||null;
+        modal._barEl=el;
+        if(!t.id){document.getElementById('complete-task-name').textContent+=' (⚠ 未匹配到数据库记录)';}
+        document.getElementById('complete-date-input').disabled=false;
+        document.getElementById('complete-ok').disabled=false;
+        document.getElementById('complete-clear').disabled=false;
+      });
+      el.addEventListener('mouseenter',function(){
+        var rows;
+        if(t.milestone){
+          rows='<div class="t-pname">'+esc(t.name)+'</div><div class="t-date">&#9670; '+fmtMonth(t.start)+'</div>';
+        }else{
+          var n=mSpan(t.start,t.end);
+          var dur=n<=1?'<span class="t-dur">单月完成</span>':'<span class="t-dur">共 '+n+' 个月</span>';
+          rows='<div class="t-pname">'+esc(t.name)+'</div><div class="t-date">'+fmtMonth(t.start)+' – '+fmtMonth(t.end)+' '+dur+'</div>';
+          if(t.progress!=null && !t.actual_completion_date){
+            rows+='<div class="t-prog"><span style="width:'+t.progress+'%"></span></div>'+
+              '<div class="t-prog-txt">已完成 '+t.progress+'%</div>';
+          }
+        }
+        if(t.actual_completion_date) rows+='<div style="color:#7FD1B4;font-size:11px;margin-top:4px;">\u2713 实际完成: '+esc(t.actual_completion_date)+'</div>';
+        if(t._projDesc) rows+='<div class="t-desc">'+esc(t._projDesc)+'</div>';
+        $tooltip.innerHTML=rows;
+        $tooltip.style.display='block';
+      });
+      el.addEventListener('mousemove',function(e){
+        var x=e.clientX+14,y=e.clientY+14;
+        if(x+320>window.innerWidth) x=e.clientX-310;
+        $tooltip.style.left=x+'px';
+        $tooltip.style.top=y+'px';
+      });
+      el.addEventListener('mouseleave',function(){$tooltip.style.display='none';});
+    });
+    // Drag-and-drop: attach once (not every render)
+    if(!window._ganttDragSetup){
+      window._ganttDragSetup=true;
+      var $gFixed=document.getElementById('gantt-fixed');
+      $gFixed.addEventListener('dragstart',function(e){
+        var row=e.target.closest('.g-projname');
+        if(!row) return;
+        e.dataTransfer.setData('text/plain',row.getAttribute('data-proj-id'));
+        e.dataTransfer.effectAllowed='move';
+        row.classList.add('dragging');
+      });
+      $gFixed.addEventListener('dragend',function(e){
+        var row=e.target.closest('.g-projname');
+        if(row) row.classList.remove('dragging');
+        $gFixed.querySelectorAll('.drag-over-top,.drag-over-bottom,.drag-over-mod').forEach(function(r){
+          r.classList.remove('drag-over-top');r.classList.remove('drag-over-bottom');r.classList.remove('drag-over-mod');
+        });
+      });
+      $gFixed.addEventListener('dragover',function(e){
+        var dg=$gFixed.querySelector('.dragging');
+        if(!dg) return;
+        var row=e.target.closest('.g-projname');
+        var modRow=e.target.closest('.g-modname');
+        if(!row && !modRow){
+          var allRows=$gFixed.querySelectorAll('.g-projname');
+          var mouseY=e.clientY;
+          var bestRow=null, bestDist=Infinity;
+          allRows.forEach(function(r){
+            if(r.getAttribute('data-mod')!==dg.getAttribute('data-mod')) return;
+            var rect=r.getBoundingClientRect();
+            var cy=rect.top+rect.height/2;
+            var dist=Math.abs(mouseY-cy);
+            if(dist<bestDist){bestDist=dist;bestRow=r;}
+          });
+          if(bestRow && bestRow!==dg) row=bestRow;
+        }
+        $gFixed.querySelectorAll('.drag-over-top,.drag-over-bottom,.drag-over-mod').forEach(function(r){
+          r.classList.remove('drag-over-top');r.classList.remove('drag-over-bottom');r.classList.remove('drag-over-mod');
+        });
+        if(row && row!==dg && dg.getAttribute('data-mod')===row.getAttribute('data-mod')){
+          e.preventDefault();
+          e.dataTransfer.dropEffect='move';
+          var rect=row.getBoundingClientRect();
+          var midY=rect.top+rect.height/2;
+          if(e.clientY<midY){
+            row.classList.add('drag-over-top');
+            row._dropPos='before';
+          } else {
+            row.classList.add('drag-over-bottom');
+            row._dropPos='after';
+          }
+        } else if(modRow && dg.getAttribute('data-mod')===modRow.getAttribute('data-mod')){
+          e.preventDefault();
+          e.dataTransfer.dropEffect='move';
+          modRow.classList.add('drag-over-mod');
+        }
+      });
+      $gFixed.addEventListener('dragleave',function(e){
+        var row=e.target.closest('.g-projname');
+        var modRow=e.target.closest('.g-modname');
+        if(row){row.classList.remove('drag-over-top');row.classList.remove('drag-over-bottom');}
+        if(modRow) modRow.classList.remove('drag-over-mod');
+      });
+      $gFixed.addEventListener('drop',function(e){
+        var row=e.target.closest('.g-projname');
+        var modRow=e.target.closest('.g-modname');
+        var dg=$gFixed.querySelector('.dragging');
+        if(!dg) return;
+        $gFixed.querySelectorAll('.drag-over-top,.drag-over-bottom,.drag-over-mod').forEach(function(r){
+          r.classList.remove('drag-over-top');r.classList.remove('drag-over-bottom');r.classList.remove('drag-over-mod');
+        });
+        if(row && row!==dg && dg.getAttribute('data-mod')===row.getAttribute('data-mod')){
+          e.preventDefault();
+          var dragProjId=parseInt(dg.getAttribute('data-proj-id'));
+          var dropProjId=parseInt(row.getAttribute('data-proj-id'));
+          var modId=parseInt(row.getAttribute('data-mod-id'));
+          if(!dragProjId||!dropProjId||!window.apiProjectsData) return;
+          var modProjs=window.apiProjectsData.filter(function(p){return p.module_id===modId;});
+          modProjs.sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
+          var dragIdx=modProjs.findIndex(function(p){return p.id===dragProjId;});
+          var dropIdx=modProjs.findIndex(function(p){return p.id===dropProjId;});
+          if(dragIdx<0||dropIdx<0) return;
+          var moved=modProjs.splice(dragIdx,1)[0];
+          var insertPos=row._dropPos==='after'?dropIdx:dropIdx;
+          if(dragIdx<dropIdx) insertPos=row._dropPos==='after'?dropIdx:dropIdx-1;
+          else insertPos=row._dropPos==='after'?dropIdx+1:dropIdx;
+          insertPos=Math.max(0,Math.min(insertPos,modProjs.length));
+          modProjs.splice(insertPos,0,moved);
+          var ups=[];
+          modProjs.forEach(function(p,i){
+            ups.push(apiPut('/work-mgmt/gantt/api/projects/'+p.id,{module_id:p.module_id,name:p.name,description:p.description||'',sort_order:i}));
+          });
+          Promise.all(ups).then(function(){loadFromApi().then(function(){render();});});
+        } else if(modRow && dg.getAttribute('data-mod')===modRow.getAttribute('data-mod')){
+          e.preventDefault();
+          var dragProjId=parseInt(dg.getAttribute('data-proj-id'));
+          var modId=parseInt(modRow.getAttribute('data-mod-id'));
+          if(!dragProjId||!window.apiProjectsData) return;
+          var modProjs=window.apiProjectsData.filter(function(p){return p.module_id===modId;});
+          modProjs.sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
+          var dragIdx=modProjs.findIndex(function(p){return p.id===dragProjId;});
+          if(dragIdx<0) return;
+          var moved=modProjs.splice(dragIdx,1)[0];
+          modProjs.push(moved);
+          var ups=[];
+          modProjs.forEach(function(p,i){
+            ups.push(apiPut('/work-mgmt/gantt/api/projects/'+p.id,{module_id:p.module_id,name:p.name,description:p.description||'',sort_order:i}));
+          });
+          Promise.all(ups).then(function(){loadFromApi().then(function(){render();});});
+        }
+      });
+    }
+
+
+    // Completion modal handlers
+    var cModal=document.getElementById('complete-modal');
+    if(cModal){
+      document.getElementById('complete-cancel').addEventListener('click',function(){cModal.style.display='none';});
+      document.getElementById('complete-clear').addEventListener('click',function(){
+        if(cModal._taskId){
+          if(!cModal._taskId){cModal.style.display='none';return;}
+          apiPut('/work-mgmt/gantt/api/tasks/'+cModal._taskId+'/complete',{actual_completion_date:null}).then(function(){
+            cModal.style.display='none';loadFromApi().then(function(){render();});
+          });
+        }
+      });
+      document.getElementById('complete-ok').addEventListener('click',function(){
+        var d=document.getElementById('complete-date-input').value;
+        if(!d){alert('请选择日期');return;}
+        if(cModal._taskId){
+          if(!cModal._taskId){alert('无法保存：任务ID缺失，请刷新页面重试');return;}
+          apiPut('/work-mgmt/gantt/api/tasks/'+cModal._taskId+'/complete',{actual_completion_date:d}).then(function(){
+            cModal.style.display='none';loadFromApi().then(function(){render();});
+          });
+        }
+      });
+      cModal.addEventListener('click',function(e){if(e.target===cModal)cModal.style.display='none';});
+    }
+
+
+    // 项目名悬停 → 显示项目方向说明（仅在有说明时）
+    document.querySelectorAll('.g-projname').forEach(function(el){
+      var name=el.getAttribute('data-pname'), desc=el.getAttribute('data-pdesc');
+      if(!desc) return;
+      el.addEventListener('mouseenter',function(){
+        $tooltip.innerHTML='<div class="t-pname">'+esc(name)+'</div><div class="t-desc">'+esc(desc)+'</div>';
+        $tooltip.style.display='block';
+      });
+      el.addEventListener('mousemove',function(e){
+        var x=e.clientX+14,y=e.clientY+14;
+        if(x+300>window.innerWidth) x=e.clientX-290;
+        $tooltip.style.left=x+'px';$tooltip.style.top=y+'px';
+      });
+      el.addEventListener('mouseleave',function(){$tooltip.style.display='none';});
+    });
+
+  }
+
+    // Edit modal handlers
+    var eModal=document.getElementById('edit-modal');
+    if(eModal){
+      document.getElementById('edit-close').addEventListener('click',function(){eModal.style.display='none';});
+      eModal.addEventListener('click',function(e){if(e.target===eModal)eModal.style.display='none';});
+      
+      // Delete project button
+      document.getElementById('edit-delete-proj').addEventListener('click',function(){
+        var modName=eModal._origModName, projName=eModal._origProjName;
+        if(!confirm('确定删除项目「'+projName+'」及其所有日程？')) return;
+        var lines=$input.value.split(/\r?\n/);
+        var newLines=[],inTarget=false,curMod='';
+        for(var i=0;i<lines.length;i++){
+          var l=lines[i].trim();
+          if(l.startsWith('# ')){curMod=l.substring(2).trim();inTarget=false;newLines.push(lines[i]);}
+          else if(l.startsWith('## ')){var pn=l.substring(3).split('|')[0].trim();inTarget=(curMod===modName&&pn===projName);if(!inTarget)newLines.push(lines[i]);}
+          else{if(!inTarget)newLines.push(lines[i]);}
+        }
+        $input.value=newLines.join('\n');render();saveToApi().then(function(){loadFromApi().then(function(){render();});});eModal.style.display='none';formMsg('已删除：'+projName,false);
+      });
+      
+      // Add task button in edit modal
+      document.getElementById('edit-add-task').addEventListener('click',function(){
+        var listEl=document.getElementById('edit-tasks-list');
+        var row=document.createElement('div');
+        row.className='task-row';
+        row.style.cssText='display:flex;gap:6px;align-items:center;margin-bottom:6px;padding:6px 8px;background:#F6F8FB;border-radius:6px;';
+        row.innerHTML='<input type="text" class="et-name" value="" style="flex:2;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font-size:12px;" placeholder="新日程名称">'
+          +'<input type="month" class="et-start" value="" style="flex:1;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px;" title="开始">'
+          +'<input type="month" class="et-end" value="" style="flex:1;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px;" title="结束">'
+          +'<input type="number" class="et-prog" value="0" min="0" max="100" style="width:48px;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px;text-align:center;" title="进度%">'
+          +'<label style="font-size:11px;color:var(--ink-2);white-space:nowrap;"><input type="checkbox" class="et-ms" style="margin-right:2px;">里程碑</label>'
+          +'<button class="et-del" style="background:none;border:none;cursor:pointer;color:#E0706A;font-size:13px;padding:2px 4px;" title="删除"><i class="fa-solid fa-xmark"></i></button>';
+        row.querySelector('.et-del').addEventListener('click',function(){row.remove();});
+        row.querySelector('.et-ms').addEventListener('change',function(){var ei=row.querySelector('.et-end');if(this.checked){ei.value='';ei.style.opacity='0.4';}else{ei.style.opacity='1';}});
+        listEl.appendChild(row);
+        row.querySelector('.et-name').focus();
+      });
+      
+      // Save button - rebuild the text for this project and replace in the textarea
+      document.getElementById('edit-save').addEventListener('click',function(){
+        var newModName=document.getElementById('edit-module').value.trim();
+        var newProjName=document.getElementById('edit-project').value.trim();
+        if(!newModName||!newProjName){alert('模块和主题名称不能为空');return;}
+        
+        // Collect all task rows from the modal
+        var taskRows=document.getElementById('edit-tasks-list').querySelectorAll('.task-row');
+        var editedTasks=[];
+        for(var ri=0;ri<taskRows.length;ri++){
+          var row=taskRows[ri];
+          if(row._deleted) continue;
+          if(!row.querySelector('.et-name')) continue;
+          var tId=row._taskId||null;
+          var tName=row.querySelector('.et-name').value.trim();
+          var tStart=row.querySelector('.et-start').value;
+          var tEnd=row.querySelector('.et-end').value;
+          var tProg=parseInt(row.querySelector('.et-prog').value)||0;
+          var tMs=row.querySelector('.et-ms').checked;
+          if(!tName||!tStart) continue;
+          editedTasks.push({id:tId,name:tName,start_date:tStart,end_date:tMs?tStart:tEnd,is_milestone:tMs?1:0,progress:tProg});
+        }
+        
+        // Use IDs directly from the edit button (most reliable)
+        var projId=eModal._origProjId?parseInt(eModal._origProjId):null;
+        var modId=eModal._origModId?parseInt(eModal._origModId):null;
+        var projDesc=document.getElementById('edit-desc').value.trim();
+        // Fallback: name-based lookup if IDs not available
+        if(!projId&&window.apiProjectsData){
+          for(var pi=0;pi<window.apiProjectsData.length;pi++){
+            if(window.apiProjectsData[pi].name===eModal._origProjName){
+              projId=window.apiProjectsData[pi].id;
+              if(!modId) modId=window.apiProjectsData[pi].module_id;
+              break;
+            }
+          }
+        }
+        if(!projId){
+          alert('无法找到项目ID，请刷新页面后重试');
+          console.error('[edit-save] projId is null! origModId:', eModal._origModId, 'origProjId:', eModal._origProjId, 'origMod:', eModal._origModName, 'origProj:', eModal._origProjName);
+          return;
+        }
+        
+        // Update module name if changed
+        var updates=[];
+        if(newModName!==eModal._origModName&&modId){
+          updates.push(apiPut('/work-mgmt/gantt/api/modules/'+modId,{name:newModName,color_index:0,sort_order:0}));
+        }
+        // Always update project (save description + name)
+        if(projId){
+          updates.push(apiPut('/work-mgmt/gantt/api/projects/'+projId,{module_id:modId,name:newProjName,description:projDesc,sort_order:eModal._origProjSortOrder||0}));
+        }
+        
+        // Get existing task IDs for this project from API
+        apiGet('/work-mgmt/gantt/api/tasks').then(function(allTasks){
+          var existingIds=[];
+          allTasks.data.forEach(function(t){if(t.project_id===projId)existingIds.push(t.id);});
+          
+          var newIds=[];
+          // Update or create tasks
+          editedTasks.forEach(function(t){
+            if(t.id&&existingIds.indexOf(t.id)>-1){
+              // Update existing task
+              var tAcd=row._actualCompletionDate||null;var tPayload={project_id:projId,name:t.name,start_date:monthToText(t.start_date),end_date:monthToText(t.end_date),is_milestone:t.is_milestone,progress:t.progress,sort_order:0};
+              if(tAcd)tPayload.actual_completion_date=tAcd;
+              updates.push(apiPut('/work-mgmt/gantt/api/tasks/'+t.id,tPayload));
+              newIds.push(t.id);
+            } else {
+              // Create new task
+              updates.push(apiPost('/work-mgmt/gantt/api/tasks',{project_id:projId,name:t.name,start_date:monthToText(t.start_date),end_date:monthToText(t.end_date),is_milestone:t.is_milestone,progress:t.progress,sort_order:0}));
+            }
+          });
+          
+          // Delete tasks that were removed
+          existingIds.forEach(function(eid){
+            if(newIds.indexOf(eid)===-1){
+              updates.push(apiDel('/work-mgmt/gantt/api/tasks/'+eid));
+            }
+          });
+          
+          // Wait for all updates, then reload
+          Promise.all(updates).then(function(results){
+            // Check for any failures
+            var failed=results.filter(function(r){return r&&!r.success;});
+            if(failed.length>0){
+              console.error('[edit-save] Some operations failed:', failed);
+              alert('保存时部分操作失败，请刷新页面检查');
+            }
+            loadFromApi().then(function(){render();});
+            eModal.style.display='none';
+            formMsg('已保存：'+newProjName,false);
+          }).catch(function(err){
+            console.error('[edit-save] Save error:', err);
+            alert('保存出错：'+err.message);
+          });
+        });
+      });
+    }
+
+  /* ---------- 表单录入 ---------- */
+  function monthToText(v){
+    if(!v) return '';
+    var p=v.split('-');
+    return ((+p[0])%100)+'年'+(+p[1])+'月';
+  }
+
+  function monthFromText(txt){
+    if(!txt) return '';
+    // Handle Date objects
+    if(txt instanceof Date){
+      var y=txt.getFullYear(), m=txt.getMonth()+1;
+      return y+'-'+(m<10?'0':'')+m;
+    }
+    // Handle numeric timestamps
+    if(typeof txt==='number') txt=new Date(txt).toISOString().slice(0,7);
+    var m=String(txt).match(/(\d{2,4})\s*[-/.年]\s*(\d{1,2})/);
+    if(m){var yr=m[1].length===2?(parseInt(m[1])>50?'19':'20')+m[1]:m[1];return yr+'-'+(m[2].length<2?'0':'')+m[2];}
+    return String(txt);
+  }
+  function lastHeader(re){
+    var found='';
+    $input.value.split(/\r?\n/).forEach(function(line){
+      var m=line.trim().match(re);
+      if(m) found=m[1].trim();
+    });
+    return found;
+  }
+  function formMsg(text,isErr){
+    $formMsg.textContent=text;
+    $formMsg.className='form-msg'+(isErr?' err':'');
+  }
+
+  document.getElementById('btn-add').addEventListener('click',function(){
+    var mod=document.getElementById('f-module').value.trim();
+    var proj=document.getElementById('f-project').value.trim();
+    var pdesc=document.getElementById('f-pdesc').value.trim();
+    var task=document.getElementById('f-task').value.trim();
+    var isMs=document.querySelector('input[name=f-type]:checked').value==='ms';
+    var prog=document.getElementById('f-prog').value.trim();
+    var sv=document.getElementById('f-start').value;
+    var ev=document.getElementById('f-end').value;
+
+    if(!mod||!proj||!task||!sv){formMsg('请填完带 * 的必填项（模块、项目、日程内容、开始月份）',true);return;}
+    if(!isMs&&ev&&ev<sv){formMsg('结束月份不能早于开始月份',true);return;}
+    if(prog!==''&&(isNaN(+prog)||+prog<0||+prog>100)){formMsg('进度请填 0-100 的数字',true);return;}
+
+    var sTxt=monthToText(sv), eTxt=monthToText(ev);
+    var lines=[];
+    var curMod=lastHeader(/^#(?!#)\s*(.+)/);
+    var projHeader=pdesc?('## '+proj+' | '+pdesc):('## '+proj);
+    if(mod!==curMod){
+      lines.push('# '+mod,projHeader);
+    }else{
+      // 当前文字里最后的项目名（去掉「| 说明」部分）
+      var curProj='';
+      $input.value.split(/\r?\n/).forEach(function(l){
+        var m=l.trim().match(/^##\s*(.+)/);
+        if(m) curProj=m[1].split(/[|｜]/)[0].trim();
+      });
+      if(proj!==curProj) lines.push(projHeader);
+    }
+    var line;
+    if(isMs){
+      line='* '+task+' | '+sTxt;
+    }else{
+      line=task+' | '+sTxt;
+      if(eTxt&&eTxt!==sTxt) line+=' | '+eTxt;
+      if(prog!=='') line+=' | '+prog;
+    }
+    lines.push(line);
+
+    var cur=$input.value;
+    if(cur&&!cur.endsWith('\n')) cur+='\n';
+    cur+=lines.join('\n')+'\n';
+    $input.value=cur;
+    render();
+    formMsg('已添加：'+task,false);
+
+    // 保留模块/项目/开始月份，方便连续录入；清空内容类字段
+    document.getElementById('f-task').value='';
+    document.getElementById('f-pdesc').value='';
+    document.getElementById('f-end').value='';
+    document.getElementById('f-prog').value='';
+    document.getElementById('f-task').focus();
+  });
+
+  /* 里程碑模式下，结束月份 / 进度不适用，自动置灰 */
+  function syncType(){
+    var isMs=document.querySelector('input[name=f-type]:checked').value==='ms';
+    document.getElementById('f-end').disabled=isMs;
+    document.getElementById('f-prog').disabled=isMs;
+    if(isMs){document.getElementById('f-end').value='';document.getElementById('f-prog').value='';}
+  }
+  document.querySelectorAll('input[name=f-type]').forEach(function(r){
+    r.addEventListener('change',syncType);
+  });
+  syncType();
+
+  /* ---------- 主题 / 按钮 ---------- */
+  function applyTheme(t){
+    document.body.setAttribute('data-theme',t);
+    $btnTheme.textContent=t==='soft'?'配色：柔和':'配色：鲜明';
+    try{localStorage.setItem('gantt-theme',t);}catch(e){}
+  }
+  $btnTheme.addEventListener('click',function(){
+    applyTheme(document.body.getAttribute('data-theme')==='soft'?'vivid':'soft');
+  });
+  var savedTheme=null;
+  try{savedTheme=localStorage.getItem('gantt-theme');}catch(e){}
+  applyTheme(savedTheme==='vivid'?'vivid':'soft');
+
+
+
+  // 从URL加载数据
+  function loadFromURL(){
+    var params=new URLSearchParams(window.location.search);
+    var data=params.get('data');
+    if(!data) return false;
+    var text;
+    try{
+      text=decodeURIComponent(escape(atob(decodeURIComponent(data))));
+    }catch(e){
+      console.error('URL数据解析失败:',e);
+      return false;
+    }
+    $input.value=text;
+    document.querySelector('.input-card').style.display='none';
+    // btn-sample removed
+    document.getElementById('btn-clear').style.display='none';
+    var headerTitle=document.querySelector('header.top > div:first-child');
+    if(headerTitle)headerTitle.style.display='none';
+    var ganttH2=document.querySelector('section.card:not(.input-card) h2');
+    if(ganttH2)ganttH2.style.display='none';
+    document.getElementById('legend').style.display='none';
+    document.querySelector('footer').style.display='none';
+    var helpEl=document.querySelector('details.help');
+    if(helpEl)helpEl.style.display='none';
+    try{render();}catch(e){console.error('甘特图渲染失败:',e);}
+    setTimeout(function(){document.querySelectorAll('.p-actions').forEach(function(el){el.style.display='none';});},200);
+    return true;
+  }
+var timer=null;
+  $input.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(render,250);});
+  document.getElementById('btn-print').addEventListener('click',function(){window.print();});
+  document.getElementById('btn-pdf').addEventListener('click',exportToPDF);
+  document.getElementById('btn-excel').addEventListener('click',exportToExcel);
+  // btn-sample listener removed
+  document.getElementById('btn-clear').addEventListener('click',function(){$input.value='';render();});
+
+  // PDF 导出功能（新窗口打印，带提示）
+  function exportToPDF(){
+    if(!currentModules||currentModules.length===0){
+      alert('请先生成甘特图！');
+      return;
+    }
+    
+    // 获取甘特图容器
+    var ganttLayout=document.querySelector('.gantt-layout');
+    if(!ganttLayout){
+      alert('未找到甘特图！');
+      return;
+    }
+    
+    // 提示用户
+    var msg='请按以下步骤操作：\n\n';
+    msg+='① 在【打印机】下拉菜单中选择：另存为 PDF\n';
+    msg+='   （Mac 用户请选择：存储为 PDF）\n\n';
+    msg+='② 纸张方向选择：横向\n\n';
+    msg+='③ 点击【打印】按钮，选择保存位置和文件名\n\n';
+    msg+='完成后即可生成 PDF 文件！';
+    alert(msg);
+    
+    // 获取样式
+    var styles='';
+    document.querySelectorAll('style').forEach(function(s){styles+=s.outerHTML;});
+    
+    // 创建新窗口
+    var win=window.open('','_blank');
+    if(!win){
+      alert('请允许浏览器打开新窗口，或使用 Ctrl+P 打印');
+      return;
+    }
+    
+    // 写入内容
+    win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>甘特图</title>');
+    win.document.write(styles);
+    win.document.write('<style>');
+    win.document.write('@page{margin:0.5cm;size:A3 landscape;}');
+    win.document.write('body{background:#fff;padding:15px;margin:0;}');
+    win.document.write('.gantt-layout{border:1px solid #E5E9F2;border-radius:8px;overflow:visible;width:92%;}');
+    win.document.write('.gantt-scroll{overflow:visible !important;flex:1;}');
+    win.document.write('.gantt-timeline{width:100% !important;min-width:100% !important;}');
+    win.document.write('.gantt-inner{grid-template-columns:repeat(var(--n,1),1fr) !important;}');
+    win.document.write('.g-year-row,.g-month-row{grid-template-columns:repeat(var(--n,1),1fr) !important;}');
+    win.document.write('.bar{background:var(--c,#2D4A3E) !important;color:#fff !important;border-color:var(--c,#2D4A3E) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.bar .bar-prog{background:rgba(0,0,0,.22) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.g-modname{background:var(--fill,#2D4A3E33) !important;border-top-color:var(--c,#2D4A3E) !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.mod-badge{background:var(--c,#2D4A3E) !important;color:#fff !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.ms{background:#fff !important;border:2px solid #EFA94E !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.ms-label{color:var(--dk,#152033) !important;white-space:nowrap !important;overflow:visible !important;position:relative !important;z-index:10 !important;}');
+    win.document.write('.today-line{border-color:#E0706A !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.today-tag{background:#E0706A !important;color:#fff !important;-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('.g-year{border-color:#E5E9F2 !important;}');
+    win.document.write('.g-month{border-color:#E5E9F2 !important;}');
+    win.document.write('.g-track{border-color:#E5E9F2 !important;}');
+    win.document.write('.g-projname{border-color:#E5E9F2 !important;}');
+    win.document.write('*{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;}');
+    win.document.write('</style>');
+    win.document.write('</head><body>');
+    win.document.write(ganttLayout.outerHTML);
+    win.document.write('<script src="/static/js/ime_guard.js?v=20261129"></script>
+</body></html>');
+    win.document.close();
+    win.print();
+  }
+
+  // --- Override: on render, also trigger save ---
+  var origRender = typeof render !== 'undefined' ? render : null;
+  
+  // Load data from API then render
+  loadFromApi().then(() => {
+    if (typeof render === 'function') render();
+  });
+
+  // Override the add button to also save
+  // 模块折叠状态恢复
+  try{
+    var _cl=JSON.parse(localStorage.getItem('gantt_collapsed_mods')||'[]');
+    window.__ganttCollapsed={};
+    _cl.forEach(function(n){window.__ganttCollapsed[n]=1;});
+  }catch(e){window.__ganttCollapsed={};}
+
+  // 表头横向滚动同步 + 吸顶偏移计算（避开 fixed/sticky 顶栏）
+  (function(){
+    var gs=document.getElementById('gantt-scroll');
+    var hs=document.getElementById('gantt-headscroll');
+    if(gs&&hs){gs.addEventListener('scroll',function(){hs.scrollLeft=gs.scrollLeft;},{passive:true});}
+    function calcTop(){
+      try{
+        var top=0;
+        document.querySelectorAll('header,.top-header,.navbar,.app-header,.main-header,.site-header').forEach(function(el){
+          var p=getComputedStyle(el).position;
+          if(p==='fixed'||p==='sticky'){
+            var r=el.getBoundingClientRect();
+            if(r.height>0&&r.height<160&&r.bottom>top)top=r.bottom;
+          }
+        });
+        var ly=document.getElementById('gantt-layout');
+        if(ly)ly.style.setProperty('--gantt-top',top+'px');
+      }catch(e){}
+    }
+    calcTop();
+    window.addEventListener('resize',calcTop);
+  })();
+
+  // 模块展开/收起
+  window.toggleMod=function(el){
+    var name=el.getAttribute('data-mod');
+    var map=window.__ganttCollapsed||(window.__ganttCollapsed={});
+    if(map[name])delete map[name];else map[name]=1;
+    try{localStorage.setItem('gantt_collapsed_mods',JSON.stringify(Object.keys(map)));}catch(e){}
+    render();
+  };
+
+  var origAdd = document.getElementById('btn-add');
+  if (origAdd) {
+    origAdd.addEventListener('click', function() {
+      setTimeout(function() { saveToApi().then(loadFromApi).then(render).then(function(){var fm=document.getElementById('form-msg');var ac=document.getElementById('add-card');if(ac&&(!fm||!fm.classList.contains('err')))ac.open=false;}).catch(function(e){console.error('[save-reload]',e);}); }, 100);
+    });
+  }
+  
+  // Override clear button to also clear API
+  var origClear = document.getElementById('btn-clear');
+  if (origClear) {
+    origClear.addEventListener('click', function() {
+      setTimeout(function() { saveToApi(); }, 100);
+    });
+  }
+  
+  // btn-sample override removed
+
+  // --- Edit/Delete Project (global for onclick) ---
+  window.editProject = function(btn){
+    var modName = btn.getAttribute('data-mod');
+    var projName = btn.getAttribute('data-proj');
+    var modal = document.getElementById('edit-modal');
+    
+    // Store original names for rename detection
+    modal._origModName = modName;
+    modal._origProjName = projName;
+    modal._origModId = btn.getAttribute('data-mod-id') || null;
+    modal._origProjId = btn.getAttribute('data-proj-id') || null;
+    // Store original project sort_order
+    modal._origProjSortOrder = 0;
+    if(modal._origProjId && window.apiProjectsData){
+      var _ap = window.apiProjectsData.find(function(x){return x.id==modal._origProjId;});
+      if(_ap) modal._origProjSortOrder = _ap.sort_order || 0;
+    }
+    
+    document.getElementById('edit-module').value = modName;
+    document.getElementById('edit-project').value = projName;
+    // Find project description from API data (more reliable)
+    var projDescVal = '';
+    var projIdNum = btn.getAttribute('data-proj-id');
+    if(projIdNum && window.apiProjectsData){
+      var ap = window.apiProjectsData.find(function(x){return x.id==projIdNum;});
+      if(ap) projDescVal = ap.description || '';
+    }
+    if(!projDescVal && currentModules){
+      for(var mi=0;mi<currentModules.length;mi++){
+        if(currentModules[mi].name===modName){
+          for(var pi=0;pi<currentModules[mi].projects.length;pi++){
+            if(currentModules[mi].projects[pi].name===projName){
+              projDescVal = currentModules[mi].projects[pi].description || currentModules[mi].projects[pi].desc || '';
+            }
+          }
+        }
+      }
+    }
+    document.getElementById('edit-desc').value = projDescVal;
+    
+    // Find all tasks for this project from currentModules
+    var tasks = [];
+    if(currentModules){
+      for(var mi=0;mi<currentModules.length;mi++){
+        if(currentModules[mi].name===modName){
+          for(var pi=0;pi<currentModules[mi].projects.length;pi++){
+            if(currentModules[mi].projects[pi].name===projName){
+              tasks = currentModules[mi].projects[pi].tasks;
+              break;
+            }
+          }
+          break;
+        }
+      }
+    }
+    
+    // Build task rows
+    var listEl = document.getElementById('edit-tasks-list');
+    listEl.innerHTML = '';
+    if(tasks.length > 0){
+      var hdr = document.createElement('div');
+      hdr.style.cssText = 'font-size:11px;color:var(--ink-2);margin-bottom:4px;padding-left:2px;';
+      hdr.textContent = '已有日程（可直接编辑）：';
+      listEl.appendChild(hdr);
+    }
+    tasks.forEach(function(t, idx){
+      var row = document.createElement('div');
+      row.className = 'task-row';
+      row._taskId = t.id || null;
+      row._actualCompletionDate = t.actual_completion_date || null;
+      row.style.cssText = 'display:flex;gap:6px;align-items:center;margin-bottom:6px;padding:6px 8px;background:#F6F8FB;border-radius:6px;';
+      row.innerHTML = '<input type="text" class="et-name" value="'+esc(t.name)+'" style="flex:2;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 8px;font-size:12px;" placeholder="日程名称">'
+        + '<input type="month" class="et-start" value="'+monthFromText(t.start)+'" style="flex:1;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px;" title="开始">'
+        + '<input type="month" class="et-end" value="'+(t.milestone?'':monthFromText(t.end))+'" style="flex:1;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:12px;'+(t.milestone?'opacity:.4;':'')+'" title="结束">'
+        + '<input type="number" class="et-prog" value="'+t.progress+'" min="0" max="100" style="width:48px;height:30px;border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px;text-align:center;" title="进度%">'
+        + '<label style="font-size:11px;color:var(--ink-2);white-space:nowrap;"><input type="checkbox" class="et-ms" '+(t.milestone?'checked':'')+' style="margin-right:2px;">里程碑</label>'
+        + '<button class="et-del" style="background:none;border:none;cursor:pointer;color:#E0706A;font-size:13px;padding:2px 4px;" title="删除此日程"><i class="fa-solid fa-xmark"></i></button>';
+      // Delete button for this task row
+      row.querySelector('.et-del').addEventListener('click', function(){
+        row.style.background = '#FDE8E8';
+        row.style.opacity = '0.5';
+        row._deleted = true;
+      });
+      // Milestone toggle
+      row.querySelector('.et-ms').addEventListener('change', function(){
+        var endInput = row.querySelector('.et-end');
+        if(this.checked){ endInput.value=''; endInput.style.opacity='0.4'; }
+        else { endInput.style.opacity='1'; }
+      });
+      listEl.appendChild(row);
+    });
+    
+    modal.style.display = 'block';
+  };
+
+  window.deleteProject = function(btn){
+    var modName = btn.getAttribute('data-mod');
+    var projName = btn.getAttribute('data-proj');
+    if(!confirm('确定删除项目「'+projName+'」及其所有日程？')) return;
+    // Remove from text
+    var lines = $input.value.split(/\r?\n/);
+    var newLines = [];
+    var inTargetProj = false;
+    var currentMod = '';
+    for(var i=0;i<lines.length;i++){
+      var line = lines[i].trim();
+      if(line.startsWith('# ')){
+        currentMod = line.substring(2).trim();
+        inTargetProj = false;
+        newLines.push(lines[i]);
+      } else if(line.startsWith('## ')){
+        var pName = line.substring(3).split('|')[0].trim();
+        inTargetProj = (currentMod === modName && pName === projName);
+        if(!inTargetProj) newLines.push(lines[i]);
+      } else {
+        if(!inTargetProj) newLines.push(lines[i]);
+      }
+    }
+    $input.value = newLines.join('\n');
+    render();
+    saveToApi();
+    formMsg('已删除：'+projName, false);
+  };
+
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原料条码库升级方案 · 同条码跨店差异（by-store 主数据）设计稿 v1</title>
+<style>
+:root{
+  --brand:#2D4A3E; --brand-dark:#1E3529; --brand-bg:#F4F6F4; --brand-line:#D8DFD9;
+  --brand-gray:#8C8C8C; --brand-warn:#B07A1F; --brand-danger:#A94438;
+  --ink:#2B2B2B; --paper:#FFFFFF;
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{
+  margin:0; background:var(--brand-bg); color:var(--ink);
+  font-family:"Noto Sans SC","Inter","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.75;
+}
+.wrap{max-width:76em; margin:0 auto; padding:2.5em 1.5em 4em}
+header.hero{background:var(--brand); color:#fff; border-radius:8px; padding:2.2em 2.4em; margin-bottom:2em}
+header.hero h1{margin:0 0 .4em; font-size:1.55em; font-weight:700; letter-spacing:.01em}
+header.hero .sub{color:rgba(255,255,255,.78); font-size:.92em}
+header.hero .tags{margin-top:1em; display:flex; flex-wrap:wrap; gap:.5em}
+header.hero .tag{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); border-radius:4px; padding:.15em .8em; font-size:.8em}
+section{background:var(--paper); border:1px solid var(--brand-line); border-radius:8px; padding:2em 2.4em; margin-bottom:1.6em}
+h2{font-size:1.18em; color:var(--brand); margin:0 0 1em; padding-bottom:.5em; border-bottom:2px solid var(--brand); display:flex; align-items:center; gap:.55em}
+h2 .no{display:inline-flex; align-items:center; justify-content:center; width:1.7em; height:1.7em; border-radius:4px; background:var(--brand); color:#fff; font-size:.78em; flex:none}
+h3{font-size:1.02em; color:var(--brand-dark); margin:1.6em 0 .7em}
+p{margin:.6em 0}
+.lead{color:var(--brand-gray); font-size:.92em}
+strong{color:var(--brand-dark)}
+.kw{background:rgba(45,74,62,.08); color:var(--brand-dark); padding:.05em .4em; border-radius:3px; font-weight:600}
+figure{margin:1.2em 0; text-align:center}
+figcaption{font-size:.82em; color:var(--brand-gray); margin-top:.5em}
+table{width:100%; border-collapse:collapse; font-size:.88em; margin:1em 0}
+th{background:var(--brand); color:#fff; font-weight:600; padding:.55em .7em; text-align:left; white-space:nowrap}
+td{border-bottom:1px solid var(--brand-line); padding:.55em .7em; vertical-align:top}
+tr:nth-child(even) td{background:var(--brand-bg)}
+.table-wrap{overflow-x:auto}
+.badge{display:inline-block; border-radius:4px; padding:.1em .6em; font-size:.8em; font-weight:600}
+.b-green{background:rgba(45,74,62,.12); color:var(--brand)}
+.b-amber{background:rgba(176,122,31,.14); color:var(--brand-warn)}
+.b-red{background:rgba(169,68,56,.12); color:var(--brand-danger)}
+.b-gray{background:#EFEFEF; color:var(--brand-gray)}
+.callout{border-left:4px solid var(--brand); background:var(--brand-bg); border-radius:0 6px 6px 0; padding:.9em 1.2em; margin:1em 0; font-size:.9em}
+.callout.warn{border-left-color:var(--brand-warn); background:rgba(176,122,31,.07)}
+.callout.danger{border-left-color:var(--brand-danger); background:rgba(169,68,56,.06)}
+.callout .t{font-weight:700; color:var(--brand-dark); display:block; margin-bottom:.3em}
+.qbox{border:1px solid var(--brand-line); border-radius:6px; padding:1em 1.3em; margin:.9em 0}
+.qbox .q{font-weight:700; color:var(--brand-dark)}
+.qbox .rec{font-size:.88em; color:var(--brand-gray); margin-top:.3em}
+code,.mono{font-family:"JetBrains Mono","SF Mono",Consolas,monospace; font-size:.88em; background:#EFF2EF; padding:.1em .4em; border-radius:3px; color:var(--brand-dark)}
+.src{font-size:.78em; color:var(--brand-gray)}
+.src a{color:var(--brand); text-decoration:none; border-bottom:1px dotted var(--brand)}
+.toc{display:grid; grid-template-columns:repeat(auto-fit,minmax(15em,1fr)); gap:.6em; margin:0 0 2em}
+.toc a{display:block; background:var(--paper); border:1px solid var(--brand-line); border-radius:6px; padding:.7em 1em; color:var(--brand-dark); text-decoration:none; font-size:.9em; font-weight:600}
+.toc a:hover{border-color:var(--brand)}
+.pill-num{color:var(--brand); font-weight:700; margin-right:.4em}
+@media (max-width:720px){ section{padding:1.4em 1.2em} header.hero{padding:1.6em 1.4em} .wrap{padding:1.2em .8em 3em} }
+@media print{ body{background:#fff} section{border:none; page-break-inside:avoid} header.hero{border-radius:0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>原料条码库升级方案 · 同条码跨店差异</h1>
+  <div class="sub">by-store 主数据（总部主档 + 价格模板 + 供应商主档）设计稿 · v1.2 拍板完备 · 2026-12-10</div>
+  <div class="tags">
+    <span class="tag">调研 → 架构 → 数据模型 → 流程 → 交互 → 分期 → 拍板与遗留</span>
+    <span class="tag">讨论稿 · 不动开发</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <a href="#s1"><span class="pill-num">01</span>背景与问题诊断</a>
+  <a href="#s2"><span class="pill-num">02</span>业界调研：四种模式</a>
+  <a href="#s3"><span class="pill-num">03</span>推荐架构：主档 + 价格模板</a>
+  <a href="#s4"><span class="pill-num">04</span>供应管理模块（新一级）</a>
+  <a href="#s5"><span class="pill-num">05</span>数据模型</a>
+  <a href="#s6"><span class="pill-num">06</span>关键流程：反推解析链</a>
+  <a href="#s7"><span class="pill-num">07</span>页面交互方案</a>
+  <a href="#s8"><span class="pill-num">08</span>分期路线图</a>
+  <a href="#s9"><span class="pill-num">09</span>拍板记录与遗留确认点</a>
+  <a href="#s10"><span class="pill-num">10</span>风险与迁移</a>
+</nav>
+
+<section id="s1">
+<h2><span class="no">01</span>背景与问题诊断</h2>
+<p>270101 开头的原料条码在全公司层面是同一个商品——"芒果"就是一个编码。但实际供货网络里，<strong>同一个条码在不同区域（门店）由不同供应商供货</strong>，由此引发一整串连锁差异：</p>
+<div class="table-wrap"><table><thead><tr><th>信息域</th><th>主档现状</th><th>跨店真实情况</th></tr></thead><tbody>
+<tr><td><strong>供应信息</strong></td><td>全局一个供应商名称/条码</td><td>不同区域不同供应商，供应商货号也不同</td></tr>
+<tr><td><strong>规格与单位</strong></td><td>全局一个单个容量/单位</td><td>A 区供应商按 10kg/箱 供货，B 区按 5kg/箱，单位口径都不同</td></tr>
+<tr><td><strong>成本信息</strong></td><td>全局一个采购成本/标准单价</td><td>不同供应商报价不同，各店采购成本不同</td></tr>
+<tr><td><strong>订货信息</strong></td><td>全局一个订货规格/单位/起订量</td><td>跟供应商走，各店订货箱规、起订量不同</td></tr>
+<tr><td><strong>盘点展示</strong></td><td>全局一个盘点规格/盘点单位</td><td>盘点时需要展示的单位、换算规格跟店走</td></tr>
+</tbody></table></div>
+<p class="lead">一句话：<span class="kw">"是什么商品"是全局唯一的，但"怎么供、怎么订、怎么盘、多少钱"是按区域/门店变化的</span>。当前 ingredient_library 一张表把这两类性质的信息压在同一行里，是问题根源。</p>
+
+<h3>反推链路的断点</h3>
+<p>目标场景：门店售卖的条码商品 → BOM 反推原料 → 得到<strong>该店真实的</strong>盘点规格、订货规格、成本。当前链路每一步都取的全局主档值：</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>当前取数</th><th>问题</th></tr></thead><tbody>
+<tr><td>门店盘点（inventory_task_items）</td><td>ingredient_library.unit 等主档字段</td><td>展示的单位/规格不是该店真实箱规</td></tr>
+<tr><td>商品计划（product_plan_ingredients）</td><td>主档 purchase_cost / unit_cost</td><td>计划成本金额失真</td></tr>
+<tr><td>原料库详情/列表（PC+手机端）</td><td>全局单值</td><td>看到的不是"这家店"的数据</td></tr>
+</tbody></table></div>
+
+<div class="callout"><span class="t">有利条件（现状盘点结论）</span>
+stores 表已有 <code>region</code> 字段，全库 <strong>26 家店、7 个真实区域</strong>（广深昆 / Cafe / 前滩张园青岛 / 百联千树 / 新六百南京 / 京津 / 成都）——"区域级"覆盖维度有现成基础，不需要新建组织结构。</div>
+</section>
+
+<section id="s2">
+<h2><span class="no">02</span>业界调研：四种模式</h2>
+<p class="lead">成熟进销存/零售连锁系统面对"同一商品、不同供应商/不同地点、不同价格规格"这个问题，业界收敛出四种模式。逐一对照我们的场景：</p>
+
+<h3>模式 A · 供应商价格表（商品 × 供应商）</h3>
+<p>商品主档保持唯一，另建"供应商 × 商品"价格协议表，记录每家供应商的货号、采购价、起订量、起订日期。下单选供应商时动态取价。</p>
+<ul>
+<li><strong>Microsoft Dynamics 365 Business Central</strong>：采购价 = 供应商 × 商品 × 最低起订量 × 单位 × 生效日期 的组合协议；从商品卡或供应商卡两处可维护。</li>
+<li><strong>QuickBooks Enterprise</strong>：每个商品可设 1 个 preferred vendor + 最多 4 个 alternate vendors，各自记供应商货号与价格，采购单可对比换供应商。</li>
+<li><strong>Lightspeed Retail X</strong>：商品可挂多供应商，每个供应商记 code + price，采购单切换供应商时货号和价格动态跟随。</li>
+<li><strong>Shopify Stocky</strong>：一个商品多供应商各自独立 cost price list。</li>
+</ul>
+<div class="callout warn"><span class="t">对本场景的适配度：只解决一半</span>价格和供应商货号解决了，但<strong>规格与单位、订货单位、盘点规格这些"非价格"字段的跨店差异</strong>，价格表模式不管。</div>
+
+<h3>模式 B · 地点级覆盖（主档 + 门店/地点 SKU，字段级继承）★ 推荐</h3>
+<p>主档唯一，为有差异的地点建"地点级记录"，<strong>只填与主档不同的字段，空着 = 继承主档</strong>。这是大型 ERP 的标准解法：</p>
+<ul>
+<li><strong>SAP / Business Central 的 SKU（Stockkeeping Unit）</strong>：原文规则——"系统先取 Item 主档值，再用 SKU 里非空字段覆盖；只需填写与主档不同的字段"。SKU 可覆盖成本、补货方式、BOM、路由等。来源见文末。</li>
+<li><strong>Epicor Eagle Multistore</strong>：库存窗口明确区分 <span class="kw">master data</span>（如描述，改一处全店生效）与 <span class="kw">store specific data</span>（如价格，改了只影响当前店），甚至用系统选项决定"价格属于主档还是店级"。</li>
+<li><strong>思迅商旗 10.5</strong>：多级定价支持同一商品按门店设不同售价，财税模块支持按门店设不同销项税率——总部主数据一处改、全店跟，差异字段下沉。</li>
+<li><strong>美团系/微盟智慧商超</strong>：总部商品档案 → 门店商品库 两级结构，总部统一下发，门店在允许范围内维护自己的差异属性。</li>
+</ul>
+<div class="callout"><span class="t">对本场景的适配度：最高</span>供应商、规格、成本、订货、盘点规格这些差异字段全部可下沉；未差异的店零维护成本；报表聚合口径清晰（主档归"商品"，覆盖归"店"）。</div>
+
+<h3>模式 C · 拆 SKU（一店一码）</h3>
+<p>Dynamics GP 社区的经典讨论：同一供应商同一商品在不同地点成本不同，官方建议之一是给每个地点建独立 item 编号。优点是实现最简单；缺点是<strong>一品多码</strong>——销售聚合、BOM 反推、盘点归集都要靠映射表拼回来，报表口径被永久打碎。<span class="b-red badge">不适合</span>我们"条码全局唯一、跨店反推"的诉求。</p>
+
+<h3>模式 D · 门店商品库全量副本</h3>
+<p>总部建档后向门店商品库全量下发副本，门店库可独立修改。美团/有赞连锁采用。自由度最高，但<strong>双份主数据治理成本重</strong>（改主档要同步、覆盖要合并），适合SKU 上万、门店自治程度高的平台型业务。<span class="b-amber badge">过重</span>——我们 26 店、原料千级规模不需要。</p>
+
+<h3>结论</h3>
+<div class="table-wrap"><table><thead><tr><th>模式</th><th>代表</th><th>解决规格/盘点差异</th><th>维护成本</th><th>结论</th></tr></thead><tbody>
+<tr><td>A 供应商价格表</td><td>BC / QuickBooks / Lightspeed</td><td class="b-amber badge">部分（仅价格+货号）</td><td>低</td><td>思想吸收（供应商+价格一起下沉）</td></tr>
+<tr><td><strong>B 地点级覆盖</strong></td><td>BC SKU / Epicor Eagle / 思迅</td><td class="b-green badge">完全</td><td>中（只填差异字段）</td><td><strong>推荐为主体</strong></td></tr>
+<tr><td>C 拆 SKU</td><td>Dynamics GP 社区</td><td class="b-amber badge">绕道解决</td><td>高（一品多码）</td><td>放弃</td></tr>
+<tr><td>D 门店全量副本</td><td>美团 / 有赞</td><td class="b-green badge">完全</td><td>很高</td><td>放弃（规模不需要）</td></tr>
+</tbody></table></div>
+
+<p class="src">来源：<a href="https://learn.microsoft.com/en-gb/dynamics365/business-central/inventory-how-to-set-up-stockkeeping-units" target="_blank" rel="noopener noreferrer">Business Central · Set up stockkeeping units</a> · <a href="https://learn.microsoft.com/en-gb/Dynamics365/business-central/purchasing-how-record-purchase-price-discount-payment-agreements" target="_blank" rel="noopener noreferrer">Business Central · 采购价格协议</a> · <a href="https://help.eaglesoa.com/25/en-n-eagle/Inventory/Multistore_Inv/Multistore_Inventory.htm" target="_blank" rel="noopener noreferrer">Epicor Eagle · Multistore Inventory</a> · <a href="https://x-series-support.lightspeedhq.com/hc/en-us/articles/4429584508175-Multiple-suppliers-for-products-in-Retail-POS-X-Series" target="_blank" rel="noopener noreferrer">Lightspeed · Multiple suppliers</a> · <a href="https://help.shopify.com/en/manual/sell-in-person/shopify-pos/inventory-management/stocky/managing-suppliers/cost-price-lists" target="_blank" rel="noopener noreferrer">Shopify Stocky · Cost price lists</a> · <a href="https://quickbooks.intuit.com/learn-support/en-ca/help-article/supplier-management/use-alternate-suppliers-quickbooks-enterprise/L2RQWvjRb_CA_en_CA" target="_blank" rel="noopener noreferrer">QuickBooks · Alternate vendors</a> · <a href="https://www.siss.com.cn/Phone/IndustryShareDetails?shareId=6" target="_blank" rel="noopener noreferrer">思迅 · 选型指南（门店定价/税率）</a> · <a href="https://help.weimob.com/os/article/6449" target="_blank" rel="noopener noreferrer">微盟 · 总部档案→门店商品库</a></p>
+</section>
+<section id="s3">
+<h2><span class="no">03</span>推荐架构：主档 + 价格模板 + 供应商主档</h2>
+<p>吸收模式 B 为主体、融合模式 A 思想，并按 kay 12-10 拍板升级为"三件套"：<strong>ingredient_library 总部主档</strong>（"是什么商品" + 默认值）、<strong>suppliers 供应商主档</strong>（P026 供应链系统搬运）、<strong>price_templates 价格模板</strong>（差异承载：一个模板 = 原料 × 供应商 × 14 字段 × 挂任意门店集合）。<span class="kw">有模板的店走模板值，没模板的店走主档</span>——沿用 Business Central 字段级覆盖语义，但覆盖单元从"逐店记录"升级为"可复用模板"。</p>
+
+<figure>
+<svg viewBox="0 0 860 470" width="100%" style="max-width:56em" font-family="Noto Sans SC,sans-serif" role="img" aria-label="主档、价格模板与供应商主档架构图">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#2D4A3E"/>
+    </marker>
+  </defs>
+  <!-- 主档 -->
+  <rect x="30" y="40" width="240" height="200" rx="6" fill="#2D4A3E"/>
+  <text x="150" y="70" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">ingredient_library 主档</text>
+  <text x="150" y="92" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="11">总部口径 · 全局默认值</text>
+  <g font-size="11.5" fill="#fff">
+    <text x="48" y="122">· 原料编码 270101…（全局唯一）</text>
+    <text x="48" y="144">· 名称 / 属性 / 大中类 / 温区</text>
+    <text x="48" y="166">· 总部成本（无模板店的兜底价）</text>
+    <text x="48" y="188">· 默认规格 / 订货 / 盘点信息</text>
+    <text x="48" y="210">· 效期规则（全店一致，不进模板）</text>
+  </g>
+  <!-- 价格模板 -->
+  <rect x="400" y="36" width="430" height="160" rx="6" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.5"/>
+  <text x="615" y="64" text-anchor="middle" fill="#2D4A3E" font-size="15" font-weight="700">price_templates 价格模板（新建）</text>
+  <text x="615" y="84" text-anchor="middle" fill="#8C8C8C" font-size="11">一个模板 = 原料 × 供应商 × 12 专属字段 × 挂 N 家店（税率随供应商带出）</text>
+  <g font-size="11.5" fill="#2B2B2B">
+    <rect x="418" y="96" width="185" height="86" rx="4" fill="#F4F6F4"/>
+    <text x="430" y="118" fill="#2D4A3E" font-weight="700">示例 · 芒果模板 A</text>
+    <text x="430" y="138">供应商：供应商乙（引用主档）</text>
+    <text x="430" y="156">10kg/箱 · 采购成本 ¥86/箱</text>
+    <text x="430" y="174">订货按箱 · 盘点 kg</text>
+    <rect x="622" y="96" width="190" height="86" rx="4" fill="#F4F6F4"/>
+    <text x="634" y="118" fill="#2D4A3E" font-weight="700">挂店（多选）</text>
+    <text x="634" y="138">广深昆区域 8 家店</text>
+    <text x="634" y="156">+前滩张园青岛 3 家店</text>
+    <text x="634" y="174">同模板门店互斥（一品一店）</text>
+  </g>
+  <!-- 供应商主档 -->
+  <rect x="400" y="216" width="430" height="104" rx="6" fill="#EFF2EF"/>
+  <text x="615" y="242" text-anchor="middle" fill="#2D4A3E" font-size="13.5" font-weight="700">suppliers 供应商主档（P026 供应链系统搬运）</text>
+  <g font-size="11" fill="#2B2B2B">
+    <text x="418" y="266">编码 / 全称 / 简称 / 类型 / 启停</text>
+    <text x="418" y="284">联系人 / 电话 / 地址 / 统一社会信用代码</text>
+    <text x="418" y="302">结算方式 / 合同期 / 下单日 / 送货周期与运费</text>
+  </g>
+  <!-- 箭头 -->
+  <line x1="270" y1="140" x2="395" y2="116" stroke="#2D4A3E" stroke-width="1.6" marker-end="url(#ar)"/>
+  <text x="330" y="102" text-anchor="middle" font-size="10.5" fill="#8C8C8C">有差异才建模板</text>
+  <line x1="615" y1="216" x2="615" y2="200" stroke="#8C8C8C" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+  <text x="705" y="212" font-size="10.5" fill="#8C8C8C">模板引用供应商</text>
+  <!-- 消费方 -->
+  <g font-size="12">
+    <rect x="40" y="300" width="180" height="34" rx="4" fill="#2D4A3E"/>
+    <text x="130" y="322" text-anchor="middle" fill="#fff">盘点（by 店）</text>
+    <rect x="240" y="300" width="180" height="34" rx="4" fill="#2D4A3E"/>
+    <text x="330" y="322" text-anchor="middle" fill="#fff">商品计划（by 店）</text>
+    <rect x="40" y="350" width="180" height="34" rx="4" fill="#2D4A3E"/>
+    <text x="130" y="372" text-anchor="middle" fill="#fff">原料库详情（by 店视图）</text>
+    <rect x="240" y="350" width="180" height="34" rx="4" fill="#2D4A3E"/>
+    <text x="330" y="372" text-anchor="middle" fill="#fff">BOM 成本核算</text>
+  </g>
+  <rect x="450" y="344" width="380" height="44" rx="6" fill="#F4F6F4" stroke="#2D4A3E"/>
+  <text x="640" y="362" text-anchor="middle" font-size="12" fill="#2D4A3E" font-weight="700">resolve(ingredient_id, store_id)</text>
+  <text x="640" y="380" text-anchor="middle" font-size="10.5" fill="#8C8C8C">命中该店价格模板 → 模板值；未命中 → 主档默认</text>
+  <line x1="446" y1="356" x2="424" y2="316" stroke="#2D4A3E" stroke-width="1.6" marker-end="url(#ar)"/>
+  <text x="425" y="340" font-size="10.5" fill="#8C8C8C">统一出口</text>
+</svg>
+<figcaption>图 1 · 三件套架构：价格模板承载跨店差异并引用供应商主档，读取统一走两级解析</figcaption>
+</figure>
+
+<h3>三条铁律</h3>
+<ol>
+<li><strong>主档永远可独立运行</strong>：一个价格模板都不建时，全系统行为与今天完全一致——升级零风险启动。</li>
+<li><strong>解析只有一个入口</strong>：所有消费方（盘点/计划/详情/BOM 成本/手机端）读原料一律经过 <code>resolve(ingredient_id, store_id)</code>，不允许各自直查主档。这是杜绝"有的页面看到的是 A 店数据、有的是全局数据"的唯一办法。</li>
+<li><strong>差异必须显式</strong>：主档视图显示主档值并标注"N 家店有模板"；by 店视图显示解析结果并标注值来自模板还是主档。</li>
+</ol>
+</section>
+
+<section id="s4">
+<h2><span class="no">04</span>供应管理模块（新一级）</h2>
+<p>kay 12-10 提议：<strong>新建一级【供应管理】，下设二级【供应商管理】与二级【价格模板】</strong>。这与 v1 稿"原料库内部加覆盖管理页"相比是更对的组织方式——供应商是独立主数据，价格模板是供应关系，都不该挤在原料库页面里。</p>
+
+<h3>4.1 供应商管理 · P026 搬运复用评估</h3>
+<p>已核对服务器 <code>/var/www/apps/P026-supply-chain</code>（供应链管理系统 V3.x+）：<strong>供应商管理模块开发完整，可直接搬运</strong>。</p>
+<div class="table-wrap"><table><thead><tr><th>评估项</th><th>P026 现状</th><th>搬运结论</th></tr></thead><tbody>
+<tr><td>后端 API</td><td><code>modules/suppliers.py</code> 388 行：列表/详情/新建/编辑/启停/复制/删除/导入/导出/模板下载/枚举，全套 CRUD 完整</td><td class="b-green badge">直接搬运</td></tr>
+<tr><td>数据表</td><td><code>suppliers</code> 21 字段：编码/全称/简称/类型/启停/联系人/电话/地址/信用代码/结算方式/合同起止/下单日/送货周期/送货天数/运费及单位/备注</td><td class="b-green badge">平移 MySQL</td></tr>
+<tr><td>前端页面</td><td>admin.html 现成"供应商管理"页（data-page="suppliers"）</td><td class="b-green badge">平移改造</td></tr>
+<tr><td>存量数据</td><td>库内已有 5 条真实供应商</td><td class="b-amber badge">导入 P027（见 10 节）</td></tr>
+</tbody></table></div>
+<p><strong>改造点仅 3 个</strong>：① SQLite → MySQL（P027 技术栈）；② 登录/权限装饰器换 P027 权限体系（管理员 + 料理采购）；③ 供应商编码与 P027 价格模板建立引用关系。导航语义也天然对齐——P026 的一级导航就叫"供应管理"，两系统结构一致，未来打通无障碍。</p>
+
+<div class="callout"><span class="t">与 P026 的关系（kay 12-10 拍板）</span>
+<strong>供应链系统未来整体废弃，全部功能逐步搬运到商品管理系统（P027）</strong>，P027 成为唯一权威源。本期先行搬运供应商管理；P026 现有采购流程在搬运完成前继续独立运行，不受影响；价格模板、采购单等后续模块按路线图陆续迁移（见 08 节）。</div>
+
+<h3>4.2 价格模板 · kay 定义的落地</h3>
+<p>原话语义完整保留：<strong>"我可以选原料主档条码、维护对应原料的 14 个专属信息、维护具体此价格模板涉及的门店"</strong>。落到系统里：</p>
+<ol>
+<li>新建模板：选原料条码（从 ingredient_library 搜索选择）→ 选供应商（从 suppliers 下拉引用）→ 填 14 个专属字段 → 勾选适用门店（多选）。</li>
+<li>联动规则（kay 确认）：<strong>有模板的店</strong>——原料条码库 by 店视图、盘点、商品计划、条码商品反推全部自动取模板值；<strong>没维护模板的店</strong>——全部抓主档数据。联动是解析函数的天然结果，不需要逐处开发联动代码。</li>
+<li>一品一店（kay 确认）：同一原料的各模板之间，挂店集合必须互斥；保存时校验并提示冲突门店。</li>
+<li>模板可复制：换供应商/换季度调价时复制旧模板改值改店，保留历史模板可停用回溯。</li>
+</ol>
+
+<h3>4.3 为什么模板挂多店优于逐店一条</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>逐店覆盖记录（v1 稿）</th><th>价格模板挂多店（拍板方案）</th></tr></thead><tbody>
+<tr><td>广深昆 8 店同一供应商同价</td><td>建 8 条记录，改价改 8 次</td><td><strong>1 个模板，改价 1 次</strong></td></tr>
+<tr><td>心智模型</td><td>"某店某原料有覆盖"——分散</td><td>"某供应商对某原料的供货方案"——完整业务对象</td></tr>
+<tr><td>换供应商</td><td>逐店改供应商字段</td><td>复制模板→换供应商→重挂店→停旧模板</td></tr>
+<tr><td>对账追溯</td><td>无供应商主体</td><td>模板直接对应供应商合同，可挂合同期</td></tr>
+</tbody></table></div>
+
+<div class="callout warn"><span class="t">区域字段的角色变化</span>
+拍板放弃"区域级覆盖"（区域无法完全代表供应商供货划分）。stores.region 保留原有用途（区域报表/区域筛选），<strong>不再参与原料数据解析</strong>——解析只认"该店是否命中模板"。</div>
+</section>
+<section id="s5">
+<h2><span class="no">05</span>数据模型</h2>
+
+<h3>新表一 · suppliers（供应商主档，P026 平移）</h3>
+<p>P026 SQLite 表整体平移为 MySQL，21 字段 + 新增开票税率：<code>code</code>(UNIQUE) / <code>full_name</code> / <code>short_name</code> / <code>supplier_type</code> / <code>status</code>(启用/停用) / <code>contact_person</code> / <code>contact_phone</code> / <code>contact_address</code> / <code>credit_code</code> / <code>settlement_method</code> / <code>contract_start</code> / <code>contract_end</code> / <code>order_days</code> / <code>delivery_cycle</code> / <code>delivery_days</code> / <code>delivery_fee</code> / <code>delivery_fee_unit</code> / <code>tax_rate</code>(开票税率，如 6% / 9，存原样) / <code>remarks</code> / 审计三字段。<strong>税率维护在供应商档案</strong>：同一供应商存在两档税率（如餐饮 6% + 货物 9%）时，建立两个供应商编码分别维护——保证"选供应商即得税率"。</p>
+
+<h3>新表二 · price_templates（价格模板）</h3>
+<div class="table-wrap"><table><thead><tr><th>列</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td>id</td><td>INTEGER PK</td><td>自增</td></tr>
+<tr><td>ingredient_id</td><td>INTEGER</td><td>→ ingredient_library.id（模板针对的原料条码）</td></tr>
+<tr><td>supplier_id</td><td>INTEGER</td><td>→ suppliers.id（下拉引用，自动带出供应商编码 / 名称 / 开票税率，模板免填）</td></tr>
+<tr><td>supplier_barcode</td><td>TEXT</td><td>该供应商侧的商品编码（原 14 字段保留项）</td></tr>
+<tr><td>template_no</td><td>TEXT</td><td>模板编号自动生成（PT0001 起），便于对账引用</td></tr>
+<tr><td>status</td><td>TEXT</td><td>启用/停用；停用模板不参与解析，仅留痕</td></tr>
+<tr><td>unit_measure / unit_capacity / tare_weight</td><td>TEXT/REAL</td><td>规格与单位：单个单位 / 单个容量 / 皮重</td></tr>
+<tr><td>purchase_cost / unit_cost</td><td>REAL</td><td>成本信息：采购成本 / 标准单价</td></tr>
+<tr><td>order_spec / order_unit / min_order_qty / max_order_qty</td><td>REAL/TEXT</td><td>订货信息：订货规格 / 单位 / 起订量 / 上限</td></tr>
+<tr><td>inventory_spec / inventory_unit</td><td>REAL/TEXT</td><td>盘点信息：盘点规格 / 盘点单位</td></tr>
+<tr><td>remark / created_by / updated_by / updated_at</td><td>—</td><td>备注（如"2027-01 换约"）+ 留痕</td></tr>
+</tbody></table></div>
+<p>字段说明：原 14 字段收敛为<strong>模板手填 12 个</strong>（供应商条码 + 规格 3 + 成本 2 + 订货 4 + 盘点 2），供应商编码/名称/开票税率由 supplier_id 引用自动带出（含税率，kay 12-10 拍板）；效期字段不进模板（全店一致，按中分类模板下发）。</p>
+
+<h3>新表三 · price_template_stores（模板 × 门店）</h3>
+<div class="table-wrap"><table><thead><tr><th>列</th><th>类型</th><th>说明</th></tr></thead><tbody>
+<tr><td>id</td><td>INTEGER PK</td><td>自增</td></tr>
+<tr><td>template_id</td><td>INTEGER</td><td>→ price_templates.id</td></tr>
+<tr><td>store_id</td><td>INTEGER</td><td>→ stores.id</td></tr>
+</tbody></table></div>
+<p><strong>一品一店唯一性</strong>（应用层校验）：同一原料任意两个启用模板的挂店集合必须互斥。保存模板时执行重叠检查——新模板挂店 ∩ 其他启用模板挂店 ≠ ∅ 时拒绝保存并列出冲突店与冲突模板号。DB 层用唯一索引 <code>UNIQUE(ingredient_id, store_id, 生效)</code> 兜底防并发。</p>
+
+<h3>解析语义（系统唯一取数口径）</h3>
+<div class="table-wrap"><table><thead><tr><th>查询场景</th><th>解析规则</th></tr></thead><tbody>
+<tr><td>已知 store_id（盘点/计划/by 店视图/BOM 按店核算）</td><td>查该店命中的启用价格模板 → <strong>有则整模板取值</strong>（不做字段级混拼：模板管了就按模板的完整口径来）→ 未命中 → 主档默认值</td></tr>
+<tr><td>无门店上下文（全局列表/主档视图）</td><td>主档值 + 差异角标（N 家店有模板，悬停列门店清单）</td></tr>
+</tbody></table></div>
+<div class="callout"><span class="t">整模板取值 vs 字段级混拼</span>
+模板 14 个字段是<strong>完整供货方案</strong>（该供应商的箱规/成本/订货口径是一套整体），命中模板就整套取值，避免"甲供应商的价 + 乙供应商的箱规"这类混拼脏数据。这与 BC SKU"字段级覆盖"的差异点：我们的模板以供应商为单位，方案完整性优先。</div>
+
+<h3>主档成本口径（拍板 Q4 + R1）</h3>
+<p>主档成本字段更名语义为<strong>"总部成本"</strong>：有价格模板的原料，主档显示成本 = <strong>各店模板价格的简单平均</strong>（kay R1 拍板"各店的平均"）；无模板的原料 = 总部维护的原值。</p>
+<div class="callout"><span class="t">改名影响分析（kay 问：会影响哪里的数据引用？）</span>
+只改<strong>显示文案</strong>，不动数据库列名与代码引用——DB 列仍为 purchase_cost，商品计划/BOM 等读取的是值不读名字，零影响；需要同步的仅 4 处标签：原料编辑弹窗 label、详情弹窗（PC+手机端）、导出 CSV 列头、导入模板列头。列头改名按位置解析不受影响，老导入模板仍可正常导入。</div>
+
+<h3>消费方改造点（按表逐一）</h3>
+<div class="table-wrap"><table><thead><tr><th>模块</th><th>现状</th><th>改造</th></tr></thead><tbody>
+<tr><td>盘点 · inventory_task_items</td><td>生成任务条目时直取主档 unit</td><td>任务按店生成时走 <code>resolve()</code>，unit / 盘点规格 / 盘点单位写入任务快照</td></tr>
+<tr><td>盘点 · inventory_count_records</td><td>qty_box 换算用主档规格</td><td>沿用任务快照值（任务生成后锁定，见 10 节风险）</td></tr>
+<tr><td>商品计划 · product_plan_ingredients</td><td>计划成本取主档</td><td>by 店查看/汇总时用 <code>resolve()</code> 成本字段计算金额</td></tr>
+<tr><td>BOM · product_barcode_bom</td><td>用量 × 主档成本</td><td>条码成本按店核算时用模板成本（v1 先在报表层实现）</td></tr>
+<tr><td>原料库 · 列表/详情/手机端</td><td>全局单值</td><td>主档视图 + 差异角标；by 店视图显示解析值与来源标注（模板 PT0008 / 主档）</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="s6">
+<h2><span class="no">06</span>关键流程：盘点反推解析链</h2>
+<figure>
+<svg viewBox="0 0 860 330" width="100%" style="max-width:56em" font-family="Noto Sans SC,sans-serif" role="img" aria-label="盘点反推流程图">
+  <defs>
+    <marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#2D4A3E"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="330" rx="8" fill="#FFFFFF" stroke="#D8DFD9"/>
+  <!-- 步骤1 -->
+  <rect x="24" y="120" width="150" height="84" rx="6" fill="#2D4A3E"/>
+  <text x="99" y="150" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">① 门店条码商品</text>
+  <text x="99" y="170" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="10.5">product_barcode_stores</text>
+  <text x="99" y="186" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="10.5">该店在售条码</text>
+  <!-- 步骤2 -->
+  <rect x="210" y="120" width="150" height="84" rx="6" fill="#2D4A3E"/>
+  <text x="285" y="150" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">② BOM 反推原料</text>
+  <text x="285" y="170" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="10.5">product_barcode_bom</text>
+  <text x="285" y="186" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="10.5">芒果 0.3kg/个</text>
+  <!-- 步骤3 -->
+  <rect x="396" y="106" width="180" height="112" rx="6" fill="#FFFFFF" stroke="#2D4A3E" stroke-width="1.5"/>
+  <text x="486" y="132" text-anchor="middle" fill="#2D4A3E" font-size="12.5" font-weight="700">③ resolve(原料, 店)</text>
+  <g font-size="10.5" fill="#2B2B2B">
+    <text x="410" y="154">命中该店价格模板？→ 有则用</text>
+    <text x="410" y="172">（整模板取值，含供应商/箱规/成本）</text>
+    <text x="410" y="190">未命中 → 主档默认（总部成本）</text>
+    <text x="410" y="208" fill="#B07A1F">输出：规格/单位/成本/盘点规格</text>
+  </g>
+  <!-- 步骤4 -->
+  <rect x="612" y="120" width="150" height="84" rx="6" fill="#2D4A3E"/>
+  <text x="687" y="150" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="700">④ 盘点/计划展示</text>
+  <text x="687" y="170" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="10.5">该店真实箱规与成本</text>
+  <text x="687" y="186" text-anchor="middle" fill="rgba(255,255,255,.8)" font-size="10.5">标注值来源层</text>
+  <line x1="174" y1="162" x2="206" y2="162" stroke="#2D4A3E" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <line x1="360" y1="162" x2="392" y2="162" stroke="#2D4A3E" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <line x1="576" y1="162" x2="608" y2="162" stroke="#2D4A3E" stroke-width="1.6" marker-end="url(#ar2)"/>
+  <!-- 示例 -->
+  <rect x="24" y="236" width="738" height="72" rx="6" fill="#F4F6F4"/>
+  <text x="40" y="262" font-size="11.5" fill="#2D4A3E" font-weight="700">同一芒果（270101 条码）在不同店解析后的盘点展示对比：</text>
+  <g font-size="11" fill="#2B2B2B">
+    <text x="40" y="286">上海店（命中模板 PT0003：供应商乙）→ 盘点展示 5kg/箱 · 订货按箱 · 采购成本 ¥48/箱</text>
+    <text x="40" y="300">成都店（命中模板 PT0007：供应商丙）→ 盘点展示 10kg/箱 · 订货按箱 · 采购成本 ¥92/箱</text>
+  </g>
+</svg>
+<figcaption>图 2 · 盘点反推：条码 → BOM → 原料 → 两级解析（模板 → 主档）→ 该店真实数据</figcaption>
+</figure>
+
+<h3>同样一条解析链，服务四个场景</h3>
+<ol>
+<li><strong>盘点</strong>：盘点任务生成时按店解析，员工看到的"单个单位/箱规/盘点规格"就是这家店供应商的真实口径，不再出现"系统让按 10kg/箱 盘、实际来货是 5kg/箱"。</li>
+<li><strong>商品计划（by 店）</strong>：查看某店商品计划时，计划里的原料成本、订货规格按该店解析，金额与口径真实。</li>
+<li><strong>条码商品 by 店</strong>：条码商品详情反推 BOM 原料时，原料信息按该店解析展示。</li>
+<li><strong>原料库 by 店</strong>：原料库界面增加门店上下文切换，选中店后列表/详情/手机端显示该店解析值（标注模板号）；无上下文时显示主档 + 差异角标。</li>
+</ol>
+</section>
+<section id="s7">
+<h2><span class="no">07</span>页面交互设计</h2>
+
+<h3>7.1 新一级导航【供应管理】</h3>
+<p>菜单结构（与 P026 供应链系统导航语义对齐）：</p>
+<div class="callout"><span class="t">导航结构</span>
+<strong>供应管理</strong> → ① <strong>供应商管理</strong>（P026 搬运） ② <strong>价格模板</strong>（新建）。权限：管理员 + 料理采购可见可操作；其他角色菜单隐藏 + URL 拦截（沿用新模块权限模板）。</div>
+
+<h3>7.2 供应商管理（搬运改造）</h3>
+<ul>
+<li>P026 现成界面平移：列表（编码/简称/类型/联系人/送货周期/启停徽标）+ 编辑弹窗 21 字段 + 复制 + 批量导入导出 + 模板下载。</li>
+<li>样式按 P027 前端一致性规范走（em + var(--brand-*)，禁 px）。</li>
+<li>删除保护：已被价格模板引用的供应商不可删除（同原料库 delete 保护模式）。</li>
+</ul>
+
+<h3>7.3 价格模板管理（新建）</h3>
+<div class="table-wrap"><table><thead><tr><th>形态</th><th>交互</th><th>适用</th></tr></thead><tbody>
+<tr><td><strong>列表视图</strong></td><td>模板编号 / 原料条码名称 / 供应商 / 挂店数 / 状态 / 更新人 / 更新时间；筛选（原料/供应商/门店/状态）</td><td>日常维护主入口</td></tr>
+<tr><td><strong>by 原料视图</strong></td><td>选一个原料 → 看它全部模板（哪个供应商供哪些店）</td><td>排查一品多模板冲突</td></tr>
+<tr><td><strong>by 门店视图</strong></td><td>选一家店 → 该店全部模板化原料清单（等价于"该店供应关系总表"）</td><td>门店对接供应商前核对</td></tr>
+</tbody></table></div>
+<p><strong>模板编辑弹窗</strong>（kay 原话交互）：</p>
+<ol>
+<li>选原料条码：搜索下拉（复用原料选择器），选中后带出主档默认值作灰显参考；</li>
+<li>选供应商：suppliers 下拉（仅启用的），选中后带出供应商编码；</li>
+<li>14 专属字段：按原料编辑弹窗 6 组布局呈现（规格与单位/供应信息/成本信息/订货信息/盘点信息分组）；</li>
+<li>挂店多选：按区域分组的多选列表（7 区域 26 店），已挂店高亮；</li>
+<li>保存校验：一品一店互斥检查——冲突时列出冲突店与对应模板编号，拒绝保存；</li>
+<li>复制模板：从现有模板复制 → 改供应商/价格 → 重挂店 → 停旧模板。</li>
+</ol>
+
+<h3>7.4 原料条码库联动</h3>
+<ul>
+<li><strong>主列表（全局视图）</strong>：保持 836 条不动，主档值展示；有模板的原料加 <span class="b-green badge">N 店有模板</span> 角标（悬停显示模板清单）。</li>
+<li><strong>门店上下文切换</strong>：顶部"全局 / 选择门店：▾"，选中店后整个原料库切换为该店视图。</li>
+<li><strong>by 店视图</strong>：列表列值变为解析值；命中模板的单元格淡绿底 + 徽标 <code>PT0008</code>；详情弹窗 6 组字段按解析值展示，每格标注"来源：价格模板 PT0008（供应商乙）/ 总部主档"；手机端 .m-card 同步（kv '-' 占位逻辑沿用）。</li>
+</ul>
+
+<h3>7.5 盘点与计划端（自动生效）</h3>
+<ul>
+<li>盘点任务生成时自动按店解析写入快照，盘点员无感知，界面无需改造（数据对了展示自然对）。</li>
+<li>商品计划 by 店查看时成本口径自动切换；计划编辑页显示解析值 + 模板徽标。</li>
+<li>条码商品 by 店：BOM 反推原料信息按该店解析展示。</li>
+</ul>
+</section>
+
+<section id="s8">
+<h2><span class="no">08</span>分期路线图</h2>
+<div class="table-wrap"><table><thead><tr><th>期</th><th>范围</th><th>交付物</th><th>验证标准</th></tr></thead><tbody>
+<tr><td class="b-green badge">P1 · 数据层</td><td>建 3 张表（suppliers / price_templates / price_template_stores）；resolve() 函数；盘点任务生成/记录换算接入；BOM 反推接入；P026 供应商存量 5 条导入</td><td>模板数据驱动盘点与反推（无 UI，可后台造数据）</td><td>造 2 个模板挂 9 店 + 1 个模板挂 1 店：盘点展示与计划成本按店正确；不建模板的原料行为与升级前逐字节一致</td></tr>
+<tr><td class="b-green badge">P2 · 供应管理模块</td><td>一级导航【供应管理】；供应商管理搬运（P026 → MySQL + P027 权限）；价格模板管理页（列表/编辑/挂店/互斥校验/复制）；原料库 by 店视图 + 模板徽标；PC+手机端来源标注</td><td>管理员与料理采购可自助维护供应商与价格模板</td><td>界面建模板 → 盘点即时生效闭环；一品一店冲突被拦截；手机端验证</td></tr>
+<tr><td class="b-amber badge">P3 · 计划与成本</td><td>商品计划 by 店成本；BOM 条码成本按店核算；主档"总部成本"平均值口径落地；导出报表带门店口径</td><td>成本口径全链路真实</td><td>同条码两店 BOM 成本对比报表正确；主档成本=平均值规则验证</td></tr>
+<tr><td class="b-amber badge">P4 · 治理与打通</td><td>模板变更审计日志；挂店完整性巡检（26 店全覆盖核对）；模板蔓延预警；P026 采购单拉取价格模板带价（打通预研）</td><td>长期可维护 + 双系统融合方向</td><td>审计可追溯；巡检报表；打通方案评审</td></tr>
+</tbody></table></div>
+
+<div class="callout"><span class="t">灰度策略</span>
+P1 上线即全量但<strong>模板表为空</strong>——系统行为不变；之后逐区域建模板试点（建议先广深昆，供应商差异最典型），每个模板挂店后跑一个盘点周期验证再铺开。停用模板即回退主档口径，任何时刻可逆。</div>
+</section>
+<section id="s9">
+<h2><span class="no">09</span>拍板记录（全部收敛）</h2>
+
+<h3>9.1 v1.1 六项拍板（kay 12-10 23:20）</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>决策</th><th>落地方案</th></tr></thead><tbody>
+<tr><td>Q1</td><td>区域无法完全代表供货划分 → <strong>逐店</strong></td><td>价格模板挂任意门店集合（逐店粒度 + 模板复用），region 不参与解析</td></tr>
+<tr><td>Q2</td><td>14 字段 OK；<strong>效期不进模板</strong>（全店一致）</td><td>效期继续按中分类模板下发，模板表不含效期字段</td></tr>
+<tr><td>Q3</td><td><strong>一品一店</strong>（一店一家供应商）</td><td>同原料各模板挂店集合互斥，保存时校验 + DB 兜底</td></tr>
+<tr><td>Q4</td><td>主档成本 = 有模板取平均，无模板用总部值，<strong>叫"总部成本"</strong></td><td>P3 落地，平均值口径 R1 见下</td></tr>
+<tr><td>Q5</td><td>权限 = <strong>管理员 + 料理采购</strong></td><td>供应管理一级模块两角色可见可操作，其余隐藏+拦截</td></tr>
+<tr><td>Q6</td><td>存量差异数据 kay 回头提供</td><td>做成模板导入模板（Excel），先广深昆试点</td></tr>
+</tbody></table></div>
+
+<h3>9.2 v1.2 补充拍板（kay 12-10 23:48）</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>决策</th><th>落地方案</th></tr></thead><tbody>
+<tr><td>R1</td><td>平均值 = <strong>各店的平均</strong></td><td>总部成本 = 该原料全部启用模板价格的简单平均（P3 落地）</td></tr>
+<tr><td>R2</td><td>供应商改<strong>引用</strong>，<strong>税率一并带出</strong></td><td>税率维护在供应商管理（suppliers 表新增 tax_rate）；选供应商自动带出编码/名称/税率，模板免填</td></tr>
+<tr><td>R3</td><td>整模板取值 OK</td><td>命中模板整套 14→12+3 字段全按模板，不做字段级混拼</td></tr>
+<tr><td>R4</td><td><strong>P026 渐进废弃</strong>，全功能逐步搬运至商品管理系统</td><td>本期搬供应商管理；采购/仓库等后续按路线图迁移，P027 为唯一权威源</td></tr>
+<tr><td>R5</td><td>税率维护在<strong>供应商管理</strong>；两档税率 = 两个供应商编码</td><td>suppliers.tax_rate 字段 + 档案页维护；条码库选供应商 / 价格模板选供应商均自动带税率，免手填</td></tr>
+</tbody></table></div>
+
+<div class="callout"><span class="t">税率数据流（R2 + R5 合并口径）</span>
+供应商档案维护开票税率（一个编码一档税率，两档税率建两个编码）→ 条码库选供应商自动带出编码/名称/税率 → 价格模板选供应商同样自动带出，全程<strong>税率零手填</strong>，口径统一、不会填错。</div>
+
+<h3>9.3 开发排期（kay 12-10 指令）</h3>
+<p><strong>本轮（12-10 晚）</strong>：一级模块【供应管理】（导航第一位）+ 二级【供应商管理】复刻搭建完成。<strong>明天</strong>：价格模板模块（非常重要，逐项过设计后开发）。</p>
+</section>
+
+<section id="s10">
+<h2><span class="no">10</span>风险与迁移注意</h2>
+<div class="table-wrap"><table><thead><tr><th>风险</th><th>影响</th><th>对策</th></tr></thead><tbody>
+<tr><td><strong>盘点任务快照锁定</strong></td><td>进行中的盘点任务已写入主档口径，模板生效后新旧不一致</td><td>盘点任务生成即快照的设计<strong>保持不变</strong>：新任务用新解析，进行中任务不追溯；切换点在下一个盘点周期，天然平滑</td></tr>
+<tr><td><strong>供应商双份主数据（过渡期）</strong></td><td>P026 渐进废弃前两系统各自维护供应商</td><td>P026 5 条存量导入 P027 以编码为准去重；搬运完成前 P026 采购流程不动；P027 为长期唯一权威源（R4 拍板）</td></tr>
+<tr><td><strong>模板挂店冲突</strong></td><td>并发编辑导致同一店同一原料命中两个模板，解析歧义</td><td>应用层互斥校验 + DB 唯一索引兜底；解析函数遇多命中时取最新更新模板并记告警日志</td></tr>
+<tr><td><strong>模板蔓延</strong></td><td>图省事把本该全局的调整做成模板，主档渐渐失真</td><td>P4 巡检（同一原料模板数量阈值预警）；提供"回收模板到主档"操作；审计日志查蔓延源头</td></tr>
+<tr><td><strong>BOM 成本口径切换</strong></td><td>历史成本报表与切换后不可比</td><td>P3 起报表标注口径版本；历史报表不重算，保持切换前口径</td></tr>
+<tr><td><strong>解析性能</strong></td><td>列表页逐条 resolve 拖慢 836 条加载</td><td>批量版解析（整页一次 JOIN：store 命中模板集 → 原料映射）；(ingredient_id, status) 索引；实测压测后再定缓存</td></tr>
+<tr><td><strong>手机端一致性</strong></td><td>by 店视图改动遗漏手机端（上次供应商字段就有过）</td><td>P2 验收标准明确含手机端用例；解析值在后端统一输出，前端零解析逻辑</td></tr>
+</tbody></table></div>
+
+<div class="callout warn"><span class="t">回滚设计</span>
+模板表独立于主档，任意时刻停用全部模板即回到全局口径；resolve() 解析失败（数据异常/多命中）时兜底回落主档并记日志，保证盘点等关键业务永不因模板数据问题中断。</div>
+
+<div class="callout"><span class="t">迁移顺序建议</span>
+① P026 供应商存量导入校验 → ② 建 3 表 + resolve 灰度（模板表空） → ③ 广深昆试点建供应商+模板 → ④ 盘点一个周期验证 → ⑤ 铺开其余区域 → ⑥ 供应管理模块 UI 上线（供应商管理+价格模板） → ⑦ 计划/成本口径切换 → ⑧ kay 提供存量差异清单批量导入。</div>
+</section>
+
+<footer>
+<p>原料条码库升级方案 · 讨论稿 v1.1（拍板更新）· 2026-12-10 · P027 商品管理系统 · 前版 v1 归档于同日</p>
+<p>调研结论基于公开产品文档：Microsoft Dynamics 365 Business Central（SKU / 采购价协议）、Epicor Eagle Multistore、Lightspeed Retail X、QuickBooks Enterprise、Shopify Stocky、Oracle NetSuite、思迅商旗、微盟智慧商超、有赞连锁、腾讯云智慧零售方案。来源链接见 02 节。本稿为讨论版，未做任何开发改动。</p>
+</footer>
+</div><!-- /wrap -->
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click', function(ev){
+    var t = document.querySelector(this.getAttribute('href'));
+    if (t) { ev.preventDefault(); t.scrollIntoView({behavior:'smooth', block:'start'}); }
+  });
+});
+</script>
+</body>
+</html>
